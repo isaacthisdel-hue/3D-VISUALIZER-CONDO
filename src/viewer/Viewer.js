@@ -5,11 +5,12 @@ import { Environment } from '../env/Environment.js';
 import { Player } from './Player.js';
 import { FT } from './furniture.js';
 import { fmtH, cardinal } from '../env/solar.js';
+import { createAvatar, updateAvatar } from './Avatar.js';
 
 const SEASONS = [
   { id: 'today', label: "Aujourd'hui" },
-  { id: 'summer', label: 'Été · 21 juin' },
-  { id: 'winter', label: 'Hiver · 21 déc.' },
+  { id: 'summer', label: 'Été' },
+  { id: 'winter', label: 'Hiver' },
 ];
 const LAPSE_SECONDS = 60; // a full 24 h in one minute
 
@@ -43,6 +44,19 @@ export class Viewer {
     this.scene.add(this.apt.root);
     this.doors = this.apt.doors;
     this.doorMeshes = this.doors.flatMap((d) => d.leafMeshes);
+
+    // you, visible only in mirrors
+    this.avatar = createAvatar();
+    this.scene.add(this.avatar);
+    this.apt.root.traverse((o) => {
+      if (!o.userData.mirror) return;
+      const orig = o.onBeforeRender;
+      o.onBeforeRender = (...args) => {
+        this.avatar.visible = this.mode === 'walk';
+        orig.apply(o, args);
+        this.avatar.visible = false;
+      };
+    });
 
     this.furnished = true;
     this.mode = 'walk';
@@ -108,17 +122,18 @@ export class Viewer {
         <div class="panel controls">
           <button data-act="furn" class="on" title="F">Meublé</button>
           <button data-act="doll" title="M">Vue maquette</button>
-          <button data-act="sunpanel">☀ Soleil</button>
+          <button data-act="sunpanel" title="T">☀ Time-lapse soleil</button>
           <label>Étage <input data-act="floor" type="range" min="${fmin}" max="${fmax}" step="1" value="${this.floor}"><span class="val" data-v="floor"></span></label>
         </div>
       </div>
       <div class="panel sunpanel">
         <div class="seg">${SEASONS.map((x, i) => `<button data-season="${i}" class="${i === 0 ? 'on' : ''}">${x.label}</button>`).join('')}</div>
         <div class="row">
-          <button data-act="play" class="play">▶ Time-lapse 24 h</button>
+          <button data-act="play" class="play on">❚❚ Pause</button>
           <button data-act="paths" class="on">Trajectoires</button>
+          <button data-act="close" title="T">✕</button>
         </div>
-        <label class="time">Heure <input data-act="time" type="range" min="0" max="24" step="0.05" value="${this.hour}"><span class="val" data-v="time"></span></label>
+        <label class="time"><input data-act="time" type="range" min="0" max="24" step="0.05" value="${this.hour}"><span class="val" data-v="time"></span></label>
         <div class="suninfo"></div>
       </div>
       <div class="crosshair"></div>
@@ -126,6 +141,7 @@ export class Viewer {
       <div class="roomtag"></div>
       <div class="panel minimap"><canvas></canvas></div>
       <div class="joy"><div class="knob"></div></div>
+      <div class="resume">Clique sur la vue pour marcher · <kbd>Échap</kbd> libère la souris pour les menus</div>
       <div class="overlay">
         <div class="box">
           <h2>${d.name}</h2>
@@ -153,7 +169,7 @@ export class Viewer {
     this.ui = {
       hint: $('.hint'), room: $('.roomtag'), overlay: $('.overlay'), cross: $('.crosshair'),
       furn: $('[data-act=furn]'), doll: $('[data-act=doll]'), sunBtn: $('[data-act=sunpanel]'), sunPanel: $('.sunpanel'),
-      play: $('[data-act=play]'), paths: $('[data-act=paths]'), sunInfo: $('.suninfo'),
+      play: $('[data-act=play]'), paths: $('[data-act=paths]'), sunInfo: $('.suninfo'), resume: $('.resume'),
       time: $('[data-act=time]'), timeV: $('[data-v=time]'), floor: $('[data-act=floor]'), floorV: $('[data-v=floor]'),
       mini: $('.minimap canvas'), joy: $('.joy'), knob: $('.knob'),
     };
@@ -161,7 +177,8 @@ export class Viewer {
     $('.back').onclick = () => (location.hash = '');
     this.ui.furn.onclick = () => this.toggleFurniture();
     this.ui.doll.onclick = () => this.setMode(this.mode === 'doll' ? 'walk' : 'doll');
-    this.ui.sunBtn.onclick = () => this.toggleSunPanel();
+    this.ui.sunBtn.onclick = () => this.toggleTimelapse();
+    $('[data-act=close]').onclick = () => this.toggleTimelapse(false);
     hud.querySelectorAll('[data-season]').forEach((b) => (b.onclick = () => {
       this.seasonIdx = +b.dataset.season;
       hud.querySelectorAll('[data-season]').forEach((x) => x.classList.toggle('on', x === b));
@@ -195,7 +212,8 @@ export class Viewer {
     this._plc = () => {
       const locked = document.pointerLockElement === canvas;
       this.player.enabled = locked || this.touch;
-      if (!locked && !this.touch && this.mode === 'walk') this.ui.overlay.style.display = 'grid';
+      // after the intro, leaving pointer lock just frees the mouse for the menus (no blocking overlay)
+      if (!this.touch) this.ui.resume.style.display = !locked && this.started && this.mode === 'walk' ? 'block' : 'none';
     };
     document.addEventListener('pointerlockchange', this._plc);
 
@@ -211,7 +229,7 @@ export class Viewer {
       if (this.mode === 'doll') return this.dollClick(e);
       if (this.touch) return this.interact(this.ndc(e));
       if (document.pointerLockElement === canvas) this.interact(new THREE.Vector2(0, 0));
-      else if (this.ui.overlay.style.display === 'none') canvas.requestPointerLock();
+      else if (this.started) canvas.requestPointerLock();
     });
 
     // touch look (anywhere except joystick)
@@ -236,7 +254,7 @@ export class Viewer {
       if (e.code === 'KeyE' && this.mode === 'walk') this.interact(new THREE.Vector2(0, 0));
       if (e.code === 'KeyF') this.toggleFurniture();
       if (e.code === 'KeyM') this.setMode(this.mode === 'doll' ? 'walk' : 'doll');
-      if (e.code === 'KeyT') { if (!this.sunOpen) this.toggleSunPanel(); this.setPlaying(!this.playing); }
+      if (e.code === 'KeyT') this.toggleTimelapse();
     };
     addEventListener('keydown', this._keys);
 
@@ -245,6 +263,7 @@ export class Viewer {
   }
 
   start() {
+    this.started = true;
     this.ui.overlay.style.display = 'none';
     if (this.mode !== 'walk') this.setMode('walk');
     if (this.touch) this.player.enabled = true;
@@ -320,26 +339,36 @@ export class Viewer {
       : `<b>${this.ui.timeV.textContent}</b> · soleil couché (${si.alt.toFixed(0)}°)`;
     const night = this.env.night;
     this.apt.groups.lights.visible = night > 0.35;
-    for (const l of this.apt.groups.lights.children) l.intensity = 9 * night;
+    for (const l of this.apt.groups.lights.children) l.intensity = 4.5 * night;
     for (const f of this.apt.lampMeshes) f.material.emissiveIntensity = 2.2 * night;
     this.apt.groups.furniture.traverse((o) => {
       if (o.userData.lampShade) { o.material.emissive.set(o.userData.glow ?? '#ffcf8a'); o.material.emissiveIntensity = 1.4 * night; }
     });
   }
 
-  toggleSunPanel() {
-    this.sunOpen = !this.sunOpen;
-    this.ui.sunPanel.style.display = this.sunOpen ? 'block' : 'none';
-    this.ui.sunBtn.classList.toggle('on', this.sunOpen);
-    this.env.paths.visible = this.sunOpen && this.showPaths;
-    if (!this.sunOpen) this.setPlaying(false);
+  /** T / ☀: start the 24 h time-lapse (panel + sun paths); again: stop and go back to normal daylight. */
+  toggleTimelapse(force) {
+    const on = force ?? !this.sunOpen;
+    this.sunOpen = on;
+    this.ui.sunPanel.style.display = on ? 'block' : 'none';
+    this.ui.sunBtn.classList.toggle('on', on);
+    this.env.paths.visible = on && this.showPaths;
+    if (on) {
+      this.setPlaying(true);
+    } else {
+      this.setPlaying(false);
+      this.hour = 14; // back to normal daylight, today
+      this.seasonIdx = 0;
+      this.hud.querySelectorAll('[data-season]').forEach((x) => x.classList.toggle('on', x.dataset.season === '0'));
+      this.updateSunFacts();
+    }
     this.applyTime();
   }
 
   setPlaying(on) {
     this.playing = on;
     this.ui.play.classList.toggle('on', on);
-    this.ui.play.textContent = on ? '❚❚ Pause' : '▶ Time-lapse 24 h';
+    this.ui.play.textContent = on ? '❚❚ Pause' : '▶ Lecture';
   }
 
   updateSunFacts() {
@@ -348,8 +377,10 @@ export class Viewer {
     const d = f.day;
     const ranges = (r) => (r.length ? r.map((x) => `${fmtH(x.from)} → ${fmtH(x.to)}`).join(', ') : 'aucun soleil direct');
     const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const open = this._details ? ' open' : '';
     this.ui.sunInfo.innerHTML = `
       <div class="now"></div>
+      <details${open}><summary>Lever, coucher et heures de soleil par côté</summary>
       <div class="facts">
         <div><span>Date</span>${f.date.d} ${months[f.date.m]} ${f.date.y}</div>
         <div><span>Lever</span>${d.rise ? `${fmtH(d.rise.h)} · ${cardinal(d.rise.az)} (${d.rise.az.toFixed(0)}°)` : '—'}</div>
@@ -357,8 +388,10 @@ export class Viewer {
         <div><span>Coucher</span>${d.set ? `${fmtH(d.set.h)} · ${cardinal(d.set.az)} (${d.set.az.toFixed(0)}°)` : '—'}</div>
       </div>
       <div class="facades">${f.facades.map((x) => `<div><b>${x.name}</b> — fenêtres face au ${cardinal(x.bearing)} (${x.bearing.toFixed(0)}°)<br>Soleil direct : ${ranges(x.ranges)}</div>`).join('')}</div>
-      <div class="legend"><i style="background:#ffb347"></i>21 juin <i style="background:#7fc8ff"></i>21 déc. — trajectoires dessinées dans le ciel</div>`;
+      </details>
+      <div class="legend"><i style="background:#ffb347"></i>21 juin <i style="background:#7fc8ff"></i>21 déc. dans le ciel · <kbd>T</kbd> pour revenir en plein jour</div>`;
     this.ui.sunNow = this.ui.sunInfo.querySelector('.now');
+    this.ui.sunInfo.querySelector('details').addEventListener('toggle', (e) => { this._details = e.target.open; });
   }
 
   setMode(mode) {
@@ -373,6 +406,8 @@ export class Viewer {
     if (doll) {
       if (document.pointerLockElement) document.exitPointerLock();
       this.ui.overlay.style.display = 'none';
+      this.ui.resume.style.display = 'none';
+      this.started = true;
       this.player.enabled = false;
       this.camera.fov = 50;
       const c = new THREE.Vector3(16 * FT, 0, 25 * FT);
@@ -383,7 +418,10 @@ export class Viewer {
       this.orbit.enabled = false;
       this.camera.fov = 72;
       this.player.enabled = this.touch || document.pointerLockElement === this.renderer.domElement;
-      if (!this.touch && !this.player.enabled) this.ui.overlay.style.display = 'grid';
+      if (!this.touch && !this.player.enabled) {
+        if (this.started) this.ui.resume.style.display = 'block';
+        else this.ui.overlay.style.display = 'grid';
+      }
     }
     this.camera.updateProjectionMatrix();
   }
@@ -510,6 +548,7 @@ export class Viewer {
     for (const d of this.doors) d.update(dt);
     if (this.mode === 'walk') {
       this.player.update(dt);
+      updateAvatar(this.avatar, this.player, this.player.eye);
       // hover hint
       if (!this.touch && this.player.enabled) {
         const door = this.pickDoor(new THREE.Vector2(0, 0));

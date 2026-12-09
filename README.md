@@ -11,11 +11,15 @@ Built with **Vite + Three.js**. It's a static site with no backend and no image 
 | **Mouse** to look | **Drag** anywhere to look |
 | **Click / E** opens or closes the door you're looking at | **Tap** a door |
 | **F** turns furniture on/off, **M** switches to model view | Buttons at the top |
-| **T** plays the sun time-lapse (24 h in 1 min) | ☀ Soleil → ▶ |
+| **T** starts the sun time-lapse (24 h in 1 min); **T** again goes back to normal daylight | ☀ Time-lapse button |
+| **Esc** frees the mouse to use the menus; click the view to walk again | — |
 
 In model view, click any floor to teleport there. You can also click the minimap.
 
-## Sun study (☀ Soleil)
+## Mirrors
+Bathroom vanities have real reflective mirrors, and you show up in them as a blocky blond avatar that walks with you (`src/viewer/Avatar.js`). The avatar is only rendered inside reflections.
+
+## Sun study (☀ Time-lapse)
 - Pick **Today**, **Summer (June 21)** or **Winter (Dec 21)**, then press **▶ Time-lapse**: a full 24 h plays in 60 s (`LAPSE_SECONDS` in `src/viewer/Viewer.js`).
 - The sun's real path for both solstices is drawn in the sky with hour marks (orange = June 21, blue = Dec 21), plus N/E/S/O on the horizon.
 - The panel shows sunrise/sunset times and directions, solar noon height, and the **hours of direct sun on each façade** of the unit.

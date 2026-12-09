@@ -23,7 +23,11 @@
     "groundAboveWaterM": 3.0,
     "lat": 45.471,
     "lon": -73.5358,
-    "timezone": "America/Toronto", "facades": [{"name": "Salon · balcon · chambre des maîtres", "planAngle": 0}, {"name": "Côté ville (salon, cuisine, ch. 2 et 3)", "planAngle": -90}]
+    "timezone": "America/Toronto",
+    "facades": [
+      {"name": "Salon · balcon · chambre des maîtres", "planAngle": 0},
+      {"name": "Côté ville (salon, cuisine, ch. 2 et 3)", "planAngle": -90}
+    ]
   },
   "tower": {
     "floors": 32,
@@ -245,7 +249,7 @@
     {"type": "pantry", "x": 2.35, "y": 27.95, "w": 2.1, "d": 2.7, "rot": 180},
     {"type": "vanity", "x": 27.35, "y": 24.1, "w": 5.6, "d": 1.7, "rot": 90, "sinks": 2},
     {"type": "toilet", "x": 27.05, "y": 28.9, "rot": 90},
-    {"type": "shower", "x": 25.75, "y": 31.75, "w": 4.9, "d": 2.55, "rot": 0},
+    {"type": "shower", "x": 25.75, "y": 31.75, "w": 4.9, "d": 2.55, "rot": 180},
     {"type": "toilet", "x": 16.6, "y": 45.0, "rot": 270},
     {"type": "vanity", "x": 21.5, "y": 43.0, "w": 2.2, "d": 1.6, "rot": 90, "sinks": 1},
     {"type": "tub", "x": 18.05, "y": 47.95, "w": 5.25, "d": 2.6, "rot": 0},
@@ -283,10 +287,6 @@
     {"type": "nightstand", "x": 27.25, "y": 18.2, "w": 1.6, "d": 1.5, "rot": 90},
     {"type": "dresser", "x": 18.6, "y": 14.5, "w": 5.0, "d": 1.5, "rot": 270},
     {"type": "rug", "x": 23.6, "y": 14.6, "w": 7.5, "d": 8.0, "color": "#d8d2c8"},
-    {"type": "sofa", "x": 6.0, "y": 31.4, "w": 5.0, "d": 2.9, "rot": 0, "color": "#5d6b73"},
-    {"type": "desk", "x": 5.6, "y": 38.3, "w": 3.8, "d": 1.7, "rot": 180},
-    {"type": "officeChair", "x": 5.6, "y": 36.8, "rot": 0},
-    {"type": "rug", "x": 6.3, "y": 34.3, "w": 6.0, "d": 5.0, "color": "#b9b4ab"},
     {"type": "loungeChair", "x": 21.9, "y": 3.8, "rot": 200},
     {"type": "loungeChair", "x": 27.3, "y": 3.8, "rot": 160},
     {"type": "outdoorTable", "x": 24.6, "y": 4.1, "w": 1.9, "d": 1.9},
@@ -308,12 +308,17 @@
     {"type": "plant", "x": 10.0, "y": 40.6},
     {"type": "art", "x": 11.0, "y": 49.25, "w": 2.0, "h": 1.6, "rot": 180, "z": 1.45, "seed": 4},
     {"type": "art", "x": 17.9, "y": 14.5, "w": 3.2, "h": 2.2, "rot": 270, "z": 1.6, "seed": 1},
-    {"type": "art", "x": 6.0, "y": 30.05, "w": 3.0, "h": 2.0, "rot": 0, "z": 1.55, "seed": 2},
     {"type": "art", "x": 17.0, "y": 15.5, "w": 2.4, "h": 3.2, "rot": 90, "z": 1.55, "seed": 3},
-    {"type": "floorLamp", "x": 10.3, "y": 31.0},
     {"type": "plant", "x": 19.4, "y": 1.6},
     {"type": "plant", "x": 29.6, "y": 1.6},
     {"type": "plant", "x": 2.4, "y": 19.6},
-    {"type": "fruitBowl", "x": 7.6, "y": 22.4}
+    {"type": "fruitBowl", "x": 7.6, "y": 22.4},
+    {"type": "bed", "size": "double", "x": 5.65, "y": 33.0, "w": 4.6, "d": 6.4, "rot": 0, "color": "#b9a58c"},
+    {"type": "nightstand", "x": 8.75, "y": 30.65, "w": 1.4, "d": 1.4, "rot": 0},
+    {"type": "dresser", "x": 4.8, "y": 38.5, "w": 4.5, "d": 1.4, "rot": 180},
+    {"type": "rug", "x": 5.7, "y": 35.2, "w": 6.5, "d": 5.0, "color": "#c7beb2"},
+    {"type": "art", "x": 5.65, "y": 30.05, "w": 3.0, "h": 1.8, "rot": 0, "z": 1.6, "seed": 2},
+    {"type": "floorLamp", "x": 2.1, "y": 37.9},
+    {"type": "plant", "x": 10.3, "y": 35.4}
   ]
 }

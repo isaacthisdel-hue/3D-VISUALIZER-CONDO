@@ -72,8 +72,9 @@ export function buildApartment(data) {
           const x = o.f + ((o.t - o.f) / n) * i;
           piece(x - 0.03, x + 0.03, sill, head, frameGeos, 0.08);
         }
-        piece(o.f, o.t, sill - 0.04, sill, frameGeos, Math.max(0.08, t * 0.5));
-        piece(o.f, o.t, head, head + 0.04, frameGeos, 0.08);
+        // sill & head trims sit just inside the opening (no coplanar faces → no flicker)
+        piece(o.f + 0.002, o.t - 0.002, sill, sill + 0.03, frameGeos, t + 0.03);
+        piece(o.f + 0.002, o.t - 0.002, head - 0.035, head, frameGeos, 0.08);
       } else if (o.type === 'door' || o.type === 'opening') {
         const head = Math.min((o.head ?? 7) * FT, H);
         piece(o.f, o.t, head, H);
@@ -175,7 +176,7 @@ export function buildApartment(data) {
     }
     if (r.light) {
       const h = (data.ceilingZones ?? []).some((z) => inRect(r.light, z.rect)) ? (data.ceilingZones.find((z) => inRect(r.light, z.rect)).height * FT) : H;
-      const pl = new THREE.PointLight('#ffd9a8', 3.2, 9, 1.6);
+      const pl = new THREE.PointLight('#ffd9a8', 3.2, 8, 2);
       pl.position.set(r.light[0] * FT, h - 0.35, r.light[1] * FT);
       groups.lights.add(pl);
       const fixture = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 24), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffe2b8', emissiveIntensity: 0 }));

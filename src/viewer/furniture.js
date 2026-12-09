@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { getMaterials } from './materials.js';
 
 // Furniture & fixture library. Everything is built from simple primitives.
@@ -301,7 +302,9 @@ const B = {
     out.push(box(0.6, 0.012, 0.42, M.steel, sx, 0.895, 0.15));
     const tap = cyl(0.015, 0.32, M.steel, sx, 0.9, 0.42);
     out.push(tap);
-    out.push(box(0.6, 0.7, 0.01, M.steel, sx + 0.75, 0.1, D / 2 + 0.005));
+    const front = 0.17 + (D - 0.35) / 2;
+    out.push(box(0.6, 0.72, 0.012, M.steel, sx - 0.65, 0.1, front + 0.006)); // dishwasher
+    out.push(box(0.5, 0.02, 0.025, M.steel, sx - 0.65, 0.74, front + 0.02));
     return out;
   },
   counter(s, M, W, D) {
@@ -331,18 +334,42 @@ const B = {
   vanity(s, M, W, D) {
     const out = [box(W, 0.72, D - 0.05, M.woodLight, 0, 0.12, 0), box(W, 0.04, D, M.quartz, 0, 0.84, 0)];
     const n = s.sinks ?? 1;
+    const basinMat = tinted(M.porcelain, '#e6ebed');
     for (let i = 0; i < n; i++) {
       const x = -W / 2 + (W / n) * (i + 0.5);
-      out.push(box(0.42, 0.12, 0.34, M.porcelain, x, 0.88, 0.04));
-      out.push(cyl(0.012, 0.22, M.steel, x, 0.88, -D / 2 + 0.08));
+      const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.004, 32), basinMat);
+      basin.scale.set(1.25, 1, 1);
+      basin.position.set(x, 0.882, 0.04);
+      out.push(basin);
+      out.push(cyl(0.018, 0.004, M.black, x, 0.884, 0.04, 12));
+      out.push(cyl(0.014, 0.24, M.steel, x, 0.88, -D / 2 + 0.07));
+      out.push(box(0.025, 0.025, 0.15, M.steel, x, 1.1, -D / 2 + 0.14));
     }
-    const mirror = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.1, 0.9), new THREE.MeshStandardMaterial({ color: '#cdd6da', roughness: 0.02, metalness: 1 }));
-    mirror.position.set(0, 1.55, -D / 2 + 0.012);
+    // real reflective mirror (the viewer shows your avatar in it)
+    const mw = Math.max(0.5, W - 0.1), mh = 0.95;
+    const mirror = new Reflector(new THREE.PlaneGeometry(mw, mh), {
+      clipBias: 0.003, textureWidth: 512, textureHeight: Math.round((512 * mh) / mw), color: 0xa3a8aa,
+    });
+    mirror.position.set(0, 1.55, -D / 2 + 0.02);
+    mirror.userData.mirror = true;
     out.push(mirror);
+    out.push(box(mw + 0.03, mh + 0.03, 0.012, M.black, 0, 1.55 - mh / 2 - 0.015, -D / 2 + 0.008, false));
     return out;
   },
   toilet(s, M) {
-    return [box(0.4, 0.42, 0.18, M.porcelain, 0, 0.36, -0.28), cyl(0.18, 0.4, M.porcelain, 0, 0, 0.02, 24, 0.2), box(0.36, 0.03, 0.46, M.porcelain, 0, 0.4, 0.04)];
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.13, 0.38, 28), M.porcelain);
+    bowl.scale.set(1, 1, 1.3);
+    bowl.position.set(0, 0.19, 0.06);
+    bowl.castShadow = true;
+    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 8, 28), M.porcelain);
+    seat.rotation.x = Math.PI / 2;
+    seat.scale.set(1, 1.3, 1);
+    seat.position.set(0, 0.4, 0.07);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), tinted(M.porcelain, '#cfe0e6'));
+    water.rotation.x = -Math.PI / 2;
+    water.scale.set(1, 1.3, 1);
+    water.position.set(0, 0.36, 0.07);
+    return [box(0.42, 0.4, 0.17, M.porcelain, 0, 0.38, -0.27), box(0.44, 0.03, 0.19, M.porcelain, 0, 0.78, -0.27), box(0.05, 0.015, 0.02, M.steel, 0.12, 0.7, -0.18), bowl, seat, water];
   },
   shower(s, M, W, D) {
     const out = [box(W, 0.035, D, tinted(M.porcelain, '#e9e9e6'), 0, 0, 0)];
@@ -358,7 +385,7 @@ const B = {
     door.renderOrder = 2;
     out.push(fixed, door);
     out.push(box(W, 0.025, 0.04, M.steel, 0, 0.035 + gh, D / 2 - 0.035));
-    out.push(box(0.025, gh, 0.025, M.steel, -W / 2 + doorW - 0.02, 0.035, D / 2 - 0.03));
+    out.push(box(0.02, 0.3, 0.03, M.steel, -W / 2 + doorW - 0.08, 0.9, D / 2 - 0.02)); // door pull
     // rain head on an arm, mixer, hand shower on a rail
     out.push(box(0.03, 0.03, 0.35, M.steel, W / 2 - 0.5, 2.05, -D / 2 + 0.17));
     out.push(cyl(0.12, 0.015, M.steel, W / 2 - 0.5, 2.02, -D / 2 + 0.33));
