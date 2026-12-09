@@ -15,12 +15,15 @@
   "eyeHeight": 5.4,
   "site": {
     "environment": "montreal-nuns-island",
-    "planUpBearing": 45,
+    "planUpBearing": 49,
     "floor": 15,
     "floorChoices": [10, 32],
     "floorToFloorM": 3.05,
     "lobbyExtraM": 2.0,
-    "groundAboveWaterM": 3.0
+    "groundAboveWaterM": 3.0,
+    "lat": 45.471,
+    "lon": -73.5358,
+    "timezone": "America/Toronto", "facades": [{"name": "Salon · balcon · chambre des maîtres", "planAngle": 0}, {"name": "Côté ville (salon, cuisine, ch. 2 et 3)", "planAngle": -90}]
   },
   "tower": {
     "floors": 32,
@@ -80,7 +83,7 @@
       "t": 0.9,
       "exterior": true,
       "openings": [
-        {"type": "window", "from": 22.0, "to": 26.6, "sill": 0.3, "head": 8.0}
+        {"type": "door", "label": "Porte-patio (balcon)", "from": 22.0, "to": 26.6, "style": "slider", "head": 8.0, "slideDir": 1}
       ]
     },
     {"id": "balcony-side", "a": [30.55, 0], "b": [30.55, 7.0], "t": 0.4, "exterior": true},
@@ -91,16 +94,7 @@
       "t": 0.6,
       "exterior": true,
       "openings": [
-        {
-          "type": "door",
-          "label": "Balcon",
-          "from": 2.6,
-          "to": 6.0,
-          "hinge": "start",
-          "swing": -1,
-          "style": "glass",
-          "head": 8.0
-        }
+        {"type": "door", "label": "Balcon", "from": 2.6, "to": 6.0, "hinge": "start", "swing": -1, "style": "glass", "head": 8.0}
       ]
     },
     {
@@ -189,14 +183,7 @@
       "light": [9, 10],
       "rects": [[1.3, 0.8, 17.3, 20.9]]
     },
-    {
-      "id": "kitchen",
-      "name": "Cuisine",
-      "dims": "12'-4\" × 8'-3\"",
-      "label": [8, 25.3],
-      "light": [8, 24.5],
-      "rects": [[1.3, 20.9, 17.8, 29.3]]
-    },
+    {"id": "kitchen", "name": "Cuisine", "dims": "12'-4\" × 8'-3\"", "label": [8, 25.3], "light": [8, 24.5], "rects": [[1.3, 20.9, 17.8, 29.3]]},
     {
       "id": "master",
       "name": "Chambre des maîtres",
@@ -205,13 +192,7 @@
       "light": [23, 14],
       "rects": [[17.8, 7.9, 28.2, 20.8]]
     },
-    {
-      "id": "walkin",
-      "name": "Walk-in",
-      "dims": "4'-9\" × 9'-2\"",
-      "label": [20.7, 26.5],
-      "rects": [[18.3, 21.2, 22.9, 31.0]]
-    },
+    {"id": "walkin", "name": "Walk-in", "dims": "4'-9\" × 9'-2\"", "label": [20.7, 26.5], "rects": [[18.3, 21.2, 22.9, 31.0]]},
     {
       "id": "master-bath",
       "name": "S.D.B. des maîtres",
@@ -236,14 +217,7 @@
       "light": [7.5, 44.5],
       "rects": [[1.3, 39.7, 12.6, 49.3], [12.6, 39.7, 14.4, 42.2]]
     },
-    {
-      "id": "bath",
-      "name": "S.D.B.",
-      "dims": "6'-10\" × 9'-2\"",
-      "label": [18.8, 42],
-      "light": [18.8, 43],
-      "rects": [[15.4, 39.7, 22.3, 49.3]]
-    },
+    {"id": "bath", "name": "S.D.B.", "dims": "6'-10\" × 9'-2\"", "label": [18.8, 42], "light": [18.8, 43], "rects": [[15.4, 39.7, 22.3, 49.3]]},
     {
       "id": "hall",
       "name": "Entrée / corridor",
@@ -253,13 +227,7 @@
       "rects": [[13.9, 29.3, 18.05, 39.2], [18.05, 33.7, 27.4, 39.2]]
     },
     {"id": "laundry", "name": "L/S", "dims": "", "label": [29.4, 38.2], "rects": [[27.9, 33.4, 31.0, 39.2]]},
-    {
-      "id": "balcony",
-      "name": "Balcon",
-      "dims": "12'-6\" × 6'-6\"",
-      "label": [24.5, 5.8],
-      "rects": [[18.2, 0.75, 30.35, 7.0]]
-    }
+    {"id": "balcony", "name": "Balcon", "dims": "12'-6\" × 6'-6\"", "label": [24.5, 5.8], "rects": [[18.2, 0.75, 30.35, 7.0]]}
   ],
   "floorZones": [
     {"material": "tile", "rect": [23.3, 21.2, 28.2, 33.0]},
@@ -275,19 +243,26 @@
     {"type": "counter", "x": 7.2, "y": 28.15, "w": 7.8, "d": 2.3, "rot": 180, "rangeOffset": 0.1, "uppers": true},
     {"type": "fridge", "x": 12.5, "y": 27.95, "w": 2.8, "d": 2.7, "rot": 180},
     {"type": "pantry", "x": 2.35, "y": 27.95, "w": 2.1, "d": 2.7, "rot": 180},
-    {"type": "vanity", "x": 27.45, "y": 24.1, "w": 5.6, "d": 1.7, "rot": 90, "sinks": 2},
-    {"type": "toilet", "x": 27.3, "y": 28.9, "rot": 90},
-    {"type": "shower", "x": 25.75, "y": 32.05, "w": 4.9, "d": 2.1, "rot": 0},
-    {"type": "toilet", "x": 16.3, "y": 45.0, "rot": 270},
+    {"type": "vanity", "x": 27.35, "y": 24.1, "w": 5.6, "d": 1.7, "rot": 90, "sinks": 2},
+    {"type": "toilet", "x": 27.05, "y": 28.9, "rot": 90},
+    {"type": "shower", "x": 25.75, "y": 31.75, "w": 4.9, "d": 2.55, "rot": 0},
+    {"type": "toilet", "x": 16.6, "y": 45.0, "rot": 270},
     {"type": "vanity", "x": 21.5, "y": 43.0, "w": 2.2, "d": 1.6, "rot": 90, "sinks": 1},
-    {"type": "tub", "x": 18.05, "y": 47.75, "w": 5.3, "d": 2.9, "rot": 0},
+    {"type": "tub", "x": 18.05, "y": 47.95, "w": 5.25, "d": 2.6, "rot": 0},
     {"type": "linen", "x": 21.5, "y": 45.2, "w": 1.6, "d": 1.6, "rot": 90},
     {"type": "washerDryer", "x": 29.6, "y": 35.6, "w": 2.4, "d": 2.4, "rot": 90},
     {"type": "closetRod", "x": 18.95, "y": 26.0, "w": 8.0, "d": 1.8, "rot": 270},
     {"type": "closetRod", "x": 20.8, "y": 30.0, "w": 3.6, "d": 1.6, "rot": 180},
     {"type": "closetRod", "x": 20.7, "y": 32.3, "w": 4.6, "d": 1.8, "rot": 0},
     {"type": "closetRod", "x": 12.7, "y": 32.1, "w": 5.0, "d": 1.8, "rot": 90},
-    {"type": "closetRod", "x": 13.6, "y": 45.8, "w": 6.4, "d": 1.4, "rot": 90}
+    {"type": "closetRod", "x": 13.6, "y": 45.8, "w": 6.4, "d": 1.4, "rot": 90},
+    {"type": "pendant", "x": 7.0, "y": 22.55},
+    {"type": "pendant", "x": 9.0, "y": 22.55},
+    {"type": "pendant", "x": 11.0, "y": 22.55},
+    {"type": "towelBar", "x": 15.45, "y": 41.2, "w": 2.0, "rot": 270},
+    {"type": "towelBar", "x": 23.45, "y": 28.0, "w": 2.0, "rot": 270},
+    {"type": "tileWall", "x": 18.05, "y": 49.2, "w": 5.25, "h": 2.0, "rot": 180},
+    {"type": "tileWall", "x": 25.75, "y": 33.0, "w": 4.9, "h": 2.1, "rot": 180}
   ],
   "furniture": [
     {"type": "rug", "x": 7.9, "y": 7.2, "w": 9.0, "d": 8.0, "color": "#c9bfb0"},
@@ -303,7 +278,7 @@
     {"type": "barStool", "x": 7.6, "y": 20.4},
     {"type": "barStool", "x": 9.7, "y": 20.4},
     {"type": "barStool", "x": 11.8, "y": 20.4},
-    {"type": "bed", "size": "queen", "x": 24.75, "y": 14.55, "w": 5.0, "d": 6.8, "rot": 90},
+    {"type": "bed", "size": "queen", "x": 24.75, "y": 14.55, "w": 5.0, "d": 6.9, "rot": 90},
     {"type": "nightstand", "x": 27.25, "y": 10.9, "w": 1.6, "d": 1.5, "rot": 90},
     {"type": "nightstand", "x": 27.25, "y": 18.2, "w": 1.6, "d": 1.5, "rot": 90},
     {"type": "dresser", "x": 18.6, "y": 14.5, "w": 5.0, "d": 1.5, "rot": 270},
@@ -312,11 +287,33 @@
     {"type": "desk", "x": 5.6, "y": 38.3, "w": 3.8, "d": 1.7, "rot": 180},
     {"type": "officeChair", "x": 5.6, "y": 36.8, "rot": 0},
     {"type": "rug", "x": 6.3, "y": 34.3, "w": 6.0, "d": 5.0, "color": "#b9b4ab"},
-    {"type": "bed", "size": "double", "x": 7.55, "y": 43.2, "w": 4.6, "d": 6.4, "rot": 0},
-    {"type": "nightstand", "x": 3.9, "y": 40.7, "w": 1.5, "d": 1.4, "rot": 0},
-    {"type": "dresser", "x": 8.6, "y": 48.55, "w": 6.4, "d": 1.4, "rot": 180, "low": true},
     {"type": "loungeChair", "x": 21.9, "y": 3.8, "rot": 200},
     {"type": "loungeChair", "x": 27.3, "y": 3.8, "rot": 160},
-    {"type": "outdoorTable", "x": 24.6, "y": 4.1, "w": 1.9, "d": 1.9}
+    {"type": "outdoorTable", "x": 24.6, "y": 4.1, "w": 1.9, "d": 1.9},
+    {
+      "type": "desk",
+      "x": 5.2,
+      "y": 40.95,
+      "w": 7.0,
+      "d": 2.5,
+      "rot": 0,
+      "monitors": 3,
+      "pc": true,
+      "led": true,
+      "note": "7 ft x 30 in desk on the wall where the bed head used to be"
+    },
+    {"type": "gamingChair", "x": 5.2, "y": 43.1, "rot": 180},
+    {"type": "bed", "size": "double", "x": 4.55, "y": 47.0, "w": 4.5, "d": 6.3, "rot": 270, "color": "#7d8c96"},
+    {"type": "dresser", "x": 10.9, "y": 48.6, "w": 3.0, "d": 1.4, "rot": 180, "low": true},
+    {"type": "plant", "x": 10.0, "y": 40.6},
+    {"type": "art", "x": 11.0, "y": 49.25, "w": 2.0, "h": 1.6, "rot": 180, "z": 1.45, "seed": 4},
+    {"type": "art", "x": 17.9, "y": 14.5, "w": 3.2, "h": 2.2, "rot": 270, "z": 1.6, "seed": 1},
+    {"type": "art", "x": 6.0, "y": 30.05, "w": 3.0, "h": 2.0, "rot": 0, "z": 1.55, "seed": 2},
+    {"type": "art", "x": 17.0, "y": 15.5, "w": 2.4, "h": 3.2, "rot": 90, "z": 1.55, "seed": 3},
+    {"type": "floorLamp", "x": 10.3, "y": 31.0},
+    {"type": "plant", "x": 19.4, "y": 1.6},
+    {"type": "plant", "x": 29.6, "y": 1.6},
+    {"type": "plant", "x": 2.4, "y": 19.6},
+    {"type": "fruitBowl", "x": 7.6, "y": 22.4}
   ]
 }

@@ -73,6 +73,7 @@ export function getMaterials() {
     ceiling: std({ color: '#f7f6f2', roughness: 0.95 }),
     floorWood: std({ map: woodTexture(), roughness: 0.55, color: '#ffffff' }),
     floorTile: std({ map: tileTexture('#d8d5cf'), roughness: 0.35 }),
+    wallTile: std({ map: (() => { const t = tileTexture('#e9e6df'); t.repeat.set(1 / 1.2, 1 / 1.2); return t; })(), roughness: 0.25 }),
     floorBalcony: std({ map: concreteTexture(), roughness: 0.9 }),
     carpet: std({ map: carpetTexture(), roughness: 1 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#cfe3ea', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),

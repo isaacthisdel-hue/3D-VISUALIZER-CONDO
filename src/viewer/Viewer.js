@@ -4,12 +4,14 @@ import { buildApartment } from './buildApartment.js';
 import { Environment } from '../env/Environment.js';
 import { Player } from './Player.js';
 import { FT } from './furniture.js';
+import { fmtH, cardinal } from '../env/solar.js';
 
 const SEASONS = [
   { id: 'today', label: "Aujourd'hui" },
-  { id: 'summer', label: 'Été' },
-  { id: 'winter', label: 'Hiver' },
+  { id: 'summer', label: 'Été · 21 juin' },
+  { id: 'winter', label: 'Hiver · 21 déc.' },
 ];
+const LAPSE_SECONDS = 60; // a full 24 h in one minute
 
 export class Viewer {
   constructor(container, data) {
@@ -83,7 +85,10 @@ export class Viewer {
     const a = this.apt;
     const out = a.colliders.concat(a.furnColliders.fixtures, a.towerColliders);
     if (this.furnished) out.push(...a.furnColliders.furniture);
-    for (const d of this.doors) if (d.blocking) out.push(d.collider);
+    for (const d of this.doors) {
+      if (d.blocking) out.push(d.collider);
+      else if (d.fixedCollider) out.push(d.fixedCollider);
+    }
     return out;
   }
 
@@ -103,10 +108,18 @@ export class Viewer {
         <div class="panel controls">
           <button data-act="furn" class="on" title="F">Meublé</button>
           <button data-act="doll" title="M">Vue maquette</button>
-          <button data-act="season">${SEASONS[0].label}</button>
-          <label>Heure <input data-act="time" type="range" min="5" max="22.5" step="0.25" value="${this.hour}"><span class="val" data-v="time"></span></label>
+          <button data-act="sunpanel">☀ Soleil</button>
           <label>Étage <input data-act="floor" type="range" min="${fmin}" max="${fmax}" step="1" value="${this.floor}"><span class="val" data-v="floor"></span></label>
         </div>
+      </div>
+      <div class="panel sunpanel">
+        <div class="seg">${SEASONS.map((x, i) => `<button data-season="${i}" class="${i === 0 ? 'on' : ''}">${x.label}</button>`).join('')}</div>
+        <div class="row">
+          <button data-act="play" class="play">▶ Time-lapse 24 h</button>
+          <button data-act="paths" class="on">Trajectoires</button>
+        </div>
+        <label class="time">Heure <input data-act="time" type="range" min="0" max="24" step="0.05" value="${this.hour}"><span class="val" data-v="time"></span></label>
+        <div class="suninfo"></div>
       </div>
       <div class="crosshair"></div>
       <div class="hint"></div>
@@ -123,6 +136,7 @@ export class Viewer {
             <kbd>Clic / E</kbd><span>Ouvrir / fermer une porte</span>
             <kbd>F</kbd><span>Meubles on/off</span>
             <kbd>M</kbd><span>Vue maquette (clique pour t'y téléporter)</span>
+            <kbd>T</kbd><span>Time-lapse du soleil (24 h en 1 min)</span>
             <kbd>Échap</kbd><span>Pause</span>
           </div>
           <div class="keys mobile">
@@ -138,7 +152,8 @@ export class Viewer {
     const $ = (s) => hud.querySelector(s);
     this.ui = {
       hint: $('.hint'), room: $('.roomtag'), overlay: $('.overlay'), cross: $('.crosshair'),
-      furn: $('[data-act=furn]'), doll: $('[data-act=doll]'), season: $('[data-act=season]'),
+      furn: $('[data-act=furn]'), doll: $('[data-act=doll]'), sunBtn: $('[data-act=sunpanel]'), sunPanel: $('.sunpanel'),
+      play: $('[data-act=play]'), paths: $('[data-act=paths]'), sunInfo: $('.suninfo'),
       time: $('[data-act=time]'), timeV: $('[data-v=time]'), floor: $('[data-act=floor]'), floorV: $('[data-v=floor]'),
       mini: $('.minimap canvas'), joy: $('.joy'), knob: $('.knob'),
     };
@@ -146,12 +161,25 @@ export class Viewer {
     $('.back').onclick = () => (location.hash = '');
     this.ui.furn.onclick = () => this.toggleFurniture();
     this.ui.doll.onclick = () => this.setMode(this.mode === 'doll' ? 'walk' : 'doll');
-    this.ui.season.onclick = () => {
-      this.seasonIdx = (this.seasonIdx + 1) % SEASONS.length;
-      this.ui.season.textContent = SEASONS[this.seasonIdx].label;
+    this.ui.sunBtn.onclick = () => this.toggleSunPanel();
+    hud.querySelectorAll('[data-season]').forEach((b) => (b.onclick = () => {
+      this.seasonIdx = +b.dataset.season;
+      hud.querySelectorAll('[data-season]').forEach((x) => x.classList.toggle('on', x === b));
+      this.updateSunFacts();
+      this.applyTime();
+    }));
+    this.ui.play.onclick = () => this.setPlaying(!this.playing);
+    this.ui.paths.onclick = () => {
+      this.showPaths = !this.showPaths;
+      this.ui.paths.classList.toggle('on', this.showPaths);
+      this.env.paths.visible = this.showPaths && this.sunOpen;
       this.applyTime();
     };
-    this.ui.time.oninput = () => { this.hour = +this.ui.time.value; this.applyTime(); };
+    this.ui.time.oninput = () => { this.setPlaying(false); this.hour = +this.ui.time.value; this.applyTime(); };
+    this.showPaths = true;
+    this.sunOpen = false;
+    this.playing = false;
+    this.updateSunFacts();
     this.ui.floor.oninput = () => {
       this.floor = +this.ui.floor.value;
       this.ui.floorV.textContent = this.floor;
@@ -208,6 +236,7 @@ export class Viewer {
       if (e.code === 'KeyE' && this.mode === 'walk') this.interact(new THREE.Vector2(0, 0));
       if (e.code === 'KeyF') this.toggleFurniture();
       if (e.code === 'KeyM') this.setMode(this.mode === 'doll' ? 'walk' : 'doll');
+      if (e.code === 'KeyT') { if (!this.sunOpen) this.toggleSunPanel(); this.setPlaying(!this.playing); }
     };
     addEventListener('keydown', this._keys);
 
@@ -259,6 +288,7 @@ export class Viewer {
   }
 
   pickDoor(ndc) {
+    this.camera.updateMatrixWorld();
     this.raycaster.setFromCamera(ndc, this.camera);
     this.raycaster.far = 2.8;
     // walls & furniture must not be skipped: check the closest hit overall
@@ -281,15 +311,54 @@ export class Viewer {
 
   applyTime() {
     const h = Math.floor(this.hour), m = Math.round((this.hour - h) * 60);
-    this.ui.timeV.textContent = `${h}h${String(m).padStart(2, '0')}`;
+    this.ui.timeV.textContent = fmtH(this.hour);
     this.env.setTime(this.hour, SEASONS[this.seasonIdx].id);
+    this.ui.time.value = this.hour;
+    const si = this.env.sunInfo;
+    if (this.ui.sunNow) this.ui.sunNow.innerHTML = si.alt > -0.83
+      ? `<b>${this.ui.timeV.textContent}</b> · soleil au <b>${cardinal(si.az)}</b> (${si.az.toFixed(0)}°), ${si.alt.toFixed(1)}° au-dessus de l'horizon`
+      : `<b>${this.ui.timeV.textContent}</b> · soleil couché (${si.alt.toFixed(0)}°)`;
     const night = this.env.night;
     this.apt.groups.lights.visible = night > 0.35;
     for (const l of this.apt.groups.lights.children) l.intensity = 9 * night;
     for (const f of this.apt.lampMeshes) f.material.emissiveIntensity = 2.2 * night;
     this.apt.groups.furniture.traverse((o) => {
-      if (o.userData.lampShade) { o.material.emissive.set('#ffcf8a'); o.material.emissiveIntensity = 1.4 * night; }
+      if (o.userData.lampShade) { o.material.emissive.set(o.userData.glow ?? '#ffcf8a'); o.material.emissiveIntensity = 1.4 * night; }
     });
+  }
+
+  toggleSunPanel() {
+    this.sunOpen = !this.sunOpen;
+    this.ui.sunPanel.style.display = this.sunOpen ? 'block' : 'none';
+    this.ui.sunBtn.classList.toggle('on', this.sunOpen);
+    this.env.paths.visible = this.sunOpen && this.showPaths;
+    if (!this.sunOpen) this.setPlaying(false);
+    this.applyTime();
+  }
+
+  setPlaying(on) {
+    this.playing = on;
+    this.ui.play.classList.toggle('on', on);
+    this.ui.play.textContent = on ? '❚❚ Pause' : '▶ Time-lapse 24 h';
+  }
+
+  updateSunFacts() {
+    const season = SEASONS[this.seasonIdx].id;
+    const f = this.env.sunFacts(season);
+    const d = f.day;
+    const ranges = (r) => (r.length ? r.map((x) => `${fmtH(x.from)} → ${fmtH(x.to)}`).join(', ') : 'aucun soleil direct');
+    const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    this.ui.sunInfo.innerHTML = `
+      <div class="now"></div>
+      <div class="facts">
+        <div><span>Date</span>${f.date.d} ${months[f.date.m]} ${f.date.y}</div>
+        <div><span>Lever</span>${d.rise ? `${fmtH(d.rise.h)} · ${cardinal(d.rise.az)} (${d.rise.az.toFixed(0)}°)` : '—'}</div>
+        <div><span>Midi solaire</span>${fmtH(d.noon.h)} · ${d.noon.alt.toFixed(0)}° de haut, plein ${cardinal(d.noon.az)}</div>
+        <div><span>Coucher</span>${d.set ? `${fmtH(d.set.h)} · ${cardinal(d.set.az)} (${d.set.az.toFixed(0)}°)` : '—'}</div>
+      </div>
+      <div class="facades">${f.facades.map((x) => `<div><b>${x.name}</b> — fenêtres face au ${cardinal(x.bearing)} (${x.bearing.toFixed(0)}°)<br>Soleil direct : ${ranges(x.ranges)}</div>`).join('')}</div>
+      <div class="legend"><i style="background:#ffb347"></i>21 juin <i style="background:#7fc8ff"></i>21 déc. — trajectoires dessinées dans le ciel</div>`;
+    this.ui.sunNow = this.ui.sunInfo.querySelector('.now');
   }
 
   setMode(mode) {
@@ -395,6 +464,19 @@ export class Viewer {
       if (cur < a1) seg(cur, a1, '#1b2328');
     }
     for (const c of d.columns ?? []) { ctx.fillStyle = '#1b2328'; ctx.fillRect(X(c[0]), Y(c[1]), (c[2] - c[0]) * s, (c[3] - c[1]) * s); }
+    // north arrow
+    const n = this.env.dirOf(0);
+    const cx = W - 14, cy = 14;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.atan2(n.x, -n.y));
+    ctx.fillStyle = '#c94a3a';
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(5, 4); ctx.lineTo(0, 1); ctx.lineTo(-5, 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#c94a3a';
+    ctx.font = '600 9px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('N', cx + n.x * 17, cy + n.y * 17 + 3);
     // player
     const px = X(this.player.pos.x / FT), py = Y(this.player.pos.y / FT);
     const yaw = this.player.yaw;
@@ -421,6 +503,10 @@ export class Viewer {
 
   // ---------------------------------------------------------------- loop
   frame(dt) {
+    if (this.playing) {
+      this.hour = (this.hour + (dt * 24) / LAPSE_SECONDS) % 24;
+      this.applyTime();
+    }
     for (const d of this.doors) d.update(dt);
     if (this.mode === 'walk') {
       this.player.update(dt);

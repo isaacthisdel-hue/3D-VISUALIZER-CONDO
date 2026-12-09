@@ -14,10 +14,11 @@ export const DEFAULTS = {
   rug: { w: 8, d: 5 }, island: { w: 8, d: 3 }, counter: { w: 8, d: 2.2 }, fridge: { w: 3, d: 2.6 }, pantry: { w: 2, d: 2.5 },
   vanity: { w: 3, d: 1.7 }, toilet: { w: 1.5, d: 2.3 }, shower: { w: 5, d: 3 }, tub: { w: 5, d: 2.6 }, linen: { w: 1.6, d: 1.6 },
   washerDryer: { w: 2.3, d: 2.4 }, closetRod: { w: 5, d: 1.8 }, tv: { w: 4, d: 0.5 }, bookshelf: { w: 3, d: 1.1 },
-  wardrobe: { w: 4, d: 2 },
+  wardrobe: { w: 4, d: 2 }, gamingChair: { w: 2.2, d: 2.2 }, pendant: { w: 1, d: 1 }, art: { w: 3, d: 0.1 },
+  fruitBowl: { w: 1, d: 1 }, towelBar: { w: 2, d: 0.3 }, tileWall: { w: 5, d: 0.05 },
 };
 // Things you can walk over / that sit inside closets don't block the player
-export const NO_COLLIDE = new Set(['rug', 'closetRod']);
+export const NO_COLLIDE = new Set(['rug', 'closetRod', 'pendant', 'art', 'fruitBowl', 'towelBar', 'tileWall']);
 
 function box(w, h, d, mat, x = 0, y = 0, z = 0, cast = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -159,13 +160,114 @@ const B = {
     return out;
   },
   desk(s, M, W, D) {
-    return [
+    const out = [
       box(W, 0.04, D, M.woodLight, 0, 0.73, 0),
-      box(0.04, 0.73, D - 0.1, M.black, -W / 2 + 0.06, 0, 0),
-      box(0.04, 0.73, D - 0.1, M.black, W / 2 - 0.06, 0, 0),
-      box(0.6, 0.36, 0.03, M.screen, 0, 0.9, -D / 2 + 0.15),
-      box(0.04, 0.16, 0.04, M.black, 0, 0.77, -D / 2 + 0.15),
+      box(0.05, 0.73, D - 0.1, M.black, -W / 2 + 0.08, 0, 0),
+      box(0.05, 0.73, D - 0.1, M.black, W / 2 - 0.08, 0, 0),
+      box(W - 0.2, 0.05, 0.05, M.black, 0, 0.6, -D / 2 + 0.1),
     ];
+    const n = s.monitors ?? 1;
+    const back = -D / 2 + 0.2;
+    if (n === 1) {
+      out.push(box(0.6, 0.36, 0.03, M.screen, 0, 0.92, back), box(0.04, 0.18, 0.04, M.black, 0, 0.77, back));
+    } else {
+      // centre ultrawide-ish + angled side monitors
+      out.push(box(0.8, 0.42, 0.03, M.screen, 0, 0.95, back), box(0.05, 0.2, 0.05, M.black, 0, 0.77, back - 0.03));
+      out.push(box(0.35, 0.015, 0.22, M.black, 0, 0.77, back - 0.03));
+      for (const side of n >= 3 ? [-1, 1] : [1]) {
+        const m = box(0.62, 0.36, 0.03, M.screen, 0, 0, 0);
+        const g = new THREE.Group();
+        g.add(m);
+        m.position.set(side * 0.31, 0.98, 0);
+        g.position.set(side * 0.41, 0, back + 0.04);
+        g.rotation.y = -side * 0.45;
+        out.push(g);
+      }
+    }
+    // keyboard, mouse, mat
+    out.push(box(Math.min(W * 0.55, 1.0), 0.004, 0.4, M.fabricDark, 0, 0.77, 0.12));
+    out.push(box(0.44, 0.02, 0.14, M.black, -0.05, 0.775, 0.12), box(0.06, 0.02, 0.1, M.black, 0.33, 0.775, 0.14));
+    if (s.pc) {
+      const tower = box(0.22, 0.48, 0.46, M.black, W / 2 - 0.45, 0, -0.05);
+      out.push(tower);
+      const glow = box(0.005, 0.4, 0.38, new THREE.MeshStandardMaterial({ color: '#223', emissive: '#6b5cff', emissiveIntensity: 0.6 }), W / 2 - 0.56, 0.04, -0.05);
+      out.push(glow);
+      // speakers + lamp
+      out.push(box(0.12, 0.2, 0.14, M.black, -0.85, 0.77, back), box(0.12, 0.2, 0.14, M.black, 0.85, 0.77, back));
+      out.push(cyl(0.08, 0.02, M.black, -W / 2 + 0.25, 0.77, back), cyl(0.01, 0.42, M.steel, -W / 2 + 0.25, 0.77, back));
+    }
+    if (s.led) {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, 0.01, 0.01), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#7d6bff', emissiveIntensity: 0 }));
+      led.position.set(0, 0.73, -D / 2 + 0.01);
+      led.userData.lampShade = true;
+      led.userData.glow = '#7d6bff';
+      out.push(led);
+    }
+    return out;
+  },
+  gamingChair(s, M) {
+    const f = tinted(M.fabricDark, s.color ?? '#23272b');
+    const back = box(0.55, 0.85, 0.09, f, 0, 0, 0);
+    const bg = new THREE.Group();
+    bg.add(back);
+    bg.position.set(0, 0.5, -0.26);
+    bg.rotation.x = -0.12;
+    return [
+      cyl(0.32, 0.04, M.black, 0, 0.02), cyl(0.035, 0.42, M.steel), box(0.55, 0.1, 0.52, f, 0, 0.44, 0),
+      bg, box(0.06, 0.04, 0.32, M.black, -0.3, 0.64, -0.02), box(0.06, 0.04, 0.32, M.black, 0.3, 0.64, -0.02),
+      box(0.3, 0.14, 0.08, tinted(M.fabric, '#b83a3a'), 0, 1.15, -0.33),
+    ];
+  },
+  pendant(s, M) {
+    const H = 2.74;
+    const shade = cyl(0.16, 0.24, M.lampShade, 0, 1.62, 0, 24, 0.05);
+    shade.userData.lampShade = true;
+    return [cyl(0.005, H - 1.86, M.black, 0, 1.86), shade, cyl(0.05, 0.02, M.black, 0, H - 0.02)];
+  },
+  art(s, M) {
+    const w = (s.w ?? 3) * FT, h = (s.h ?? 2) * FT, zc = s.z ?? 1.55;
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = Math.round(256 * h / w);
+    const g = c.getContext('2d');
+    let r = (s.seed ?? 1) * 9301 + 49297;
+    const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    const pal = [['#e8dfd0', '#c96f4a', '#2f4a57', '#d9b77a', '#8ea3a6'], ['#f1ece4', '#3b4a3f', '#a7b59a', '#d6a77a', '#1f2a30'], ['#ece6dc', '#6a7f99', '#c2b8a3', '#a04a3a', '#2b2b2b'], ['#efe9de', '#d18a5b', '#5b6e58', '#e3cf9a', '#30373d']][(s.seed ?? 1) % 4];
+    g.fillStyle = pal[0]; g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 7; i++) {
+      g.fillStyle = pal[1 + (i % 4)];
+      g.globalAlpha = 0.85;
+      if (rnd() > 0.5) { g.beginPath(); g.arc(rnd() * c.width, rnd() * c.height, 20 + rnd() * 70, 0, Math.PI * 2); g.fill(); }
+      else g.fillRect(rnd() * c.width * 0.8, rnd() * c.height * 0.8, 30 + rnd() * 120, 20 + rnd() * 90);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const frame = box(w + 0.05, h + 0.05, 0.03, M.black, 0, zc - h / 2 - 0.025, 0, false);
+    const canvas = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+    canvas.position.set(0, zc, 0.017);
+    return [frame, canvas];
+  },
+  fruitBowl(s, M) {
+    const out = [cyl(0.14, 0.07, M.porcelain, 0, 0.9, 0, 24, 0.17)];
+    const cols = ['#d9a531', '#b8362b', '#7ba23f', '#e0822f'];
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshStandardMaterial({ color: cols[i % 4], roughness: 0.5 }));
+      m.position.set(Math.cos(i * 1.1) * 0.07, 0.99 + (i > 3 ? 0.04 : 0), Math.sin(i * 1.1) * 0.07);
+      out.push(m);
+    }
+    return out;
+  },
+  towelBar(s, M, W) {
+    return [box(W, 0.02, 0.02, M.steel, 0, 1.15, 0.06), box(W * 0.8, 0.55, 0.03, tinted(M.linen, s.color ?? '#e9e2d6'), 0, 0.62, 0.07)];
+  },
+  tileWall(s, M, W) {
+    const h = s.h ?? 2.1;
+    const geo = new THREE.PlaneGeometry(W, h);
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * W, uv.getY(i) * h); // UVs in meters
+    const m = new THREE.Mesh(geo, M.wallTile);
+    m.position.set(0, h / 2, 0.008);
+    m.receiveShadow = true;
+    return [m];
   },
   officeChair(s, M) {
     return [cyl(0.25, 0.04, M.black, 0, 0.02), cyl(0.03, 0.42, M.steel), box(0.5, 0.07, 0.48, M.fabricDark, 0, 0.45, 0), box(0.48, 0.5, 0.05, M.fabricDark, 0, 0.55, -0.24)];
@@ -243,15 +345,37 @@ const B = {
     return [box(0.4, 0.42, 0.18, M.porcelain, 0, 0.36, -0.28), cyl(0.18, 0.4, M.porcelain, 0, 0, 0.02, 24, 0.2), box(0.36, 0.03, 0.46, M.porcelain, 0, 0.4, 0.04)];
   },
   shower(s, M, W, D) {
-    const out = [box(W, 0.06, D, M.porcelain, 0, 0, 0)];
-    const g = new THREE.Mesh(new THREE.BoxGeometry(W * 0.55, 1.95, 0.012), M.glass);
-    g.position.set(-W * 0.2, 1.02, D / 2);
-    out.push(g);
-    out.push(box(0.2, 0.02, 0.2, M.steel, W / 2 - 0.4, 2.0, -D / 2 + 0.12));
+    const out = [box(W, 0.035, D, tinted(M.porcelain, '#e9e9e6'), 0, 0, 0)];
+    out.push(cyl(0.04, 0.004, M.steel, 0, 0.036, 0));
+    // glass front: fixed panel + door, full height with a thin frame
+    const gh = 2.0;
+    const fixedW = W * 0.5, doorW = W * 0.5 - 0.02;
+    const fixed = new THREE.Mesh(new THREE.BoxGeometry(fixedW, gh, 0.01), M.glass);
+    fixed.position.set(W / 2 - fixedW / 2, 0.035 + gh / 2, D / 2 - 0.02);
+    fixed.renderOrder = 2;
+    const door = new THREE.Mesh(new THREE.BoxGeometry(doorW, gh, 0.01), M.glass);
+    door.position.set(-W / 2 + doorW / 2, 0.035 + gh / 2, D / 2 - 0.05);
+    door.renderOrder = 2;
+    out.push(fixed, door);
+    out.push(box(W, 0.025, 0.04, M.steel, 0, 0.035 + gh, D / 2 - 0.035));
+    out.push(box(0.025, gh, 0.025, M.steel, -W / 2 + doorW - 0.02, 0.035, D / 2 - 0.03));
+    // rain head on an arm, mixer, hand shower on a rail
+    out.push(box(0.03, 0.03, 0.35, M.steel, W / 2 - 0.5, 2.05, -D / 2 + 0.17));
+    out.push(cyl(0.12, 0.015, M.steel, W / 2 - 0.5, 2.02, -D / 2 + 0.33));
+    out.push(cyl(0.035, 0.05, M.steel, W / 2 - 0.5, 1.05, -D / 2 + 0.03));
+    out.push(box(0.02, 0.7, 0.02, M.steel, W / 2 - 0.2, 0.9, -D / 2 + 0.03));
     return out;
   },
   tub(s, M, W, D) {
-    return [box(W, 0.56, D, M.porcelain), box(W - 0.16, 0.012, D - 0.16, tinted(M.porcelain, '#e8eef0'), 0, 0.56, 0), cyl(0.02, 0.12, M.steel, -W / 2 + 0.15, 0.56, 0)];
+    const rim = 0.08;
+    return [
+      box(W, 0.5, D, M.porcelain),
+      box(W - rim * 2, 0.012, D - rim * 2, tinted(M.porcelain, '#e3ebee'), 0, 0.5, 0),
+      box(W, 0.06, rim, M.porcelain, 0, 0.5, -D / 2 + rim / 2), box(W, 0.06, rim, M.porcelain, 0, 0.5, D / 2 - rim / 2),
+      box(rim, 0.06, D, M.porcelain, -W / 2 + rim / 2, 0.5, 0), box(rim, 0.06, D, M.porcelain, W / 2 - rim / 2, 0.5, 0),
+      cyl(0.02, 0.14, M.steel, -W / 2 + 0.04, 0.6, 0), cyl(0.1, 0.012, M.steel, -W / 2 + 0.1, 1.9, 0),
+      box(0.02, 1.4, 0.02, M.steel, -W / 2 + 0.03, 0.56, 0),
+    ];
   },
   linen(s, M, W, D) {
     return [box(W, 2.1, D, M.cabinetLight)];

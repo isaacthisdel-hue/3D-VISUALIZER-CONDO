@@ -11,8 +11,15 @@ Built with **Vite + Three.js**. It's a static site with no backend and no image 
 | **Mouse** to look | **Drag** anywhere to look |
 | **Click / E** opens or closes the door you're looking at | **Tap** a door |
 | **F** turns furniture on/off, **M** switches to model view | Buttons at the top |
+| **T** plays the sun time-lapse (24 h in 1 min) | ☀ Soleil → ▶ |
 
 In model view, click any floor to teleport there. You can also click the minimap.
+
+## Sun study (☀ Soleil)
+- Pick **Today**, **Summer (June 21)** or **Winter (Dec 21)**, then press **▶ Time-lapse**: a full 24 h plays in 60 s (`LAPSE_SECONDS` in `src/viewer/Viewer.js`).
+- The sun's real path for both solstices is drawn in the sky with hour marks (orange = June 21, blue = Dec 21), plus N/E/S/O on the horizon.
+- The panel shows sunrise/sunset times and directions, solar noon height, and the **hours of direct sun on each façade** of the unit.
+- Sun position uses the NOAA algorithm (`src/env/solar.js`) for the building's latitude/longitude with Montréal daylight-saving rules. It matches published Montréal sunrise/sunset times within ~2 min. Direct-sun hours ignore shading from neighbouring towers; the 3D shadows include them.
 
 ## Run locally
 ```bash
@@ -36,20 +43,20 @@ Import the GitHub repo in Vercel. The Vite framework is detected automatically: 
 | `outline` | Outer polygon of the unit (floor + ceiling shape) |
 | `walls[]` | Axis-aligned wall centerlines `a → b`, thickness `t`. `openings[]` are positioned with **absolute** coordinates along the wall (`from`, `to`) |
 | opening `type: "window"` | `sill` and `head` heights in feet |
-| opening `type: "door"` | `hinge: "start" or "end"`, `swing: 1 or -1` (+1 means toward +y on horizontal walls, toward +x on vertical walls), `style: "solid" / "glass" / "bifold" / "entry"` |
+| opening `type: "door"` | `hinge: "start" or "end"`, `swing: 1 or -1` (+1 means toward +y on horizontal walls, toward +x on vertical walls), `style: "solid" / "glass" / "bifold" / "entry" / "slider"` (sliding patio door, `slideDir: ±1`) |
 | `columns[]` | Solid rectangles `[x0, y0, x1, y1]` |
 | `rooms[]` | Name, dimension label, `rects` (used for the "you're in…" tag), `light` (ceiling light position) |
 | `floorZones[]` / `ceilingZones[]` | Tile areas / lowered ceilings |
 | `fixtures[]` | Kitchen, bathrooms, closets: always shown |
 | `furniture[]` | Suggested layout: toggled with **F** |
-| `site` | Compass bearing of the plan's top edge (`planUpBearing`), floor, environment preset |
+| `site` | `lat`/`lon` of the building, compass bearing of the plan's top edge (`planUpBearing`, from the plan's north arrow), floor, environment preset, `facades` (name + `planAngle`: 0 = plan top, −90 = plan left…) for the sun panel |
 | `tower` | Footprint of the whole building and the neighbouring masses on the same floor |
 
 ### Furniture
 Each item is `{ "type", "x", "y", "w", "d", "rot" }` (feet, center of the footprint, `rot` in degrees clockwise; at `rot: 0` the front faces down the plan).
 
-Available types: `sofa`, `armchair`, `coffeeTable`, `sideTable`, `mediaConsole`, `tv`, `plant`, `floorLamp`, `diningTable` (`seats`), `barStool`, `bed` (`size`), `nightstand`, `dresser` (`low`), `desk`, `officeChair`, `bookshelf`, `wardrobe`, `rug` (`color`), `loungeChair`, `outdoorTable`.
-Fixtures: `island`, `counter` (`uppers`, `rangeOffset`), `fridge`, `pantry`, `vanity` (`sinks`), `toilet`, `shower`, `tub`, `linen`, `washerDryer`, `closetRod`.
+Available types: `sofa`, `armchair`, `gamingChair`, `art` (`h`, `z` = centre height in m, `seed`), `fruitBowl`, `pendant`, `coffeeTable`, `sideTable`, `mediaConsole`, `tv`, `plant`, `floorLamp`, `diningTable` (`seats`), `desk` (`monitors`, `pc`, `led`), `barStool`, `bed` (`size`), `nightstand`, `dresser` (`low`), `desk`, `officeChair`, `bookshelf`, `wardrobe`, `rug` (`color`), `loungeChair`, `outdoorTable`.
+Fixtures: `island`, `counter` (`uppers`, `rangeOffset`), `fridge`, `pantry`, `vanity` (`sinks`), `toilet`, `shower`, `tub`, `linen`, `washerDryer`, `closetRod`, `towelBar`, `tileWall`.
 
 Most types accept `color`. New types go in `src/viewer/furniture.js`.
 
@@ -68,5 +75,7 @@ src/env/montreal.js      stylised Montréal by real compass bearing & distance
 ## Accuracy notes (Evolo FLEX 601-2701)
 - Geometry was measured from the developer plan and calibrated on the labelled room sizes. Master bedroom 10'-5" × 12'-11" vs 10'-6" × 13'-0" on the plan, living room 16'-0" wide. Expect about ±3 in.
 - The outline encloses ~1,334 ft² measured to the outside of every wall. The plan's gross 1,245 ft² counts only half of the shared walls, so the gap comes mostly from wall thickness.
+- Orientation: the plan's north arrow puts the living-room/balcony side facing **north-east (49°)** and the bedroom side facing **north-west (319°)**. Location: Evolo FLEX lot next to Evolo 2 (299 rue de la Rotonde), ~45.4710, −73.5358.
+- The master-bedroom opening to the balcony is modelled as a sliding patio door.
 - The 8'-0" ceiling noted on the plan is applied to the master bedroom; 9'-0" everywhere else (assumed).
 - The city around is stylised (low-poly massing). Landmarks are placed by real bearing and distance, but the neighbouring towers are approximate.

@@ -247,7 +247,7 @@ function makeDoor(o, horiz, c, t, head, M, parent, addCollider) {
   const makeLeaf = (len, dirSign) => {
     // leaf geometry in pivot space: extends from 0 → len along +local axis (dirSign = ±1)
     const g = new THREE.Group();
-    if (style === 'glass') {
+    if (style === 'glass' || style === 'slider') {
       const frameW = 0.06;
       const parts = [
         [len, frameW, 0, leafH - frameW], [len, frameW, 0, 0], [frameW, leafH, 0, 0], [frameW, leafH, len - frameW, 0],
@@ -269,7 +269,11 @@ function makeDoor(o, horiz, c, t, head, M, parent, addCollider) {
       b.receiveShadow = true;
       g.add(b);
     }
-    if (style !== 'bifold') {
+    if (style === 'slider') {
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.35, 0.03), M.handle);
+      h.position.set(0.08, 1.0, 0);
+      g.add(h);
+    } else if (style !== 'bifold') {
       for (const side of [-1, 1]) {
         const h = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 0.025), M.handle);
         h.position.set(len - 0.1, 1.0, side * (thick / 2 + 0.03));
@@ -298,7 +302,31 @@ function makeDoor(o, horiz, c, t, head, M, parent, addCollider) {
     return sgn * (style === 'bifold' ? 1.35 : Math.PI / 2 * 0.98);
   };
 
-  if (style === 'bifold') {
+  const axis = horiz ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+  let fixedCollider = null;
+  if (style === 'slider') {
+    // two glass panels: the one at the `slideDir` start slides over the fixed one
+    const dir = o.slideDir ?? 1;
+    const hw = W / 2;
+    const mid = (o.f + o.t) / 2;
+    const movStart = dir > 0 ? o.f : mid;
+    const fixStart = dir > 0 ? mid : o.f;
+    const mov = new THREE.Group();
+    mov.position.copy(pos(movStart + 0.005, 0.035));
+    const ml = makeLeaf(hw + 0.02, 1);
+    mov.add(ml);
+    register(ml);
+    parent.add(mov);
+    const fix = new THREE.Group();
+    fix.position.copy(pos(fixStart - 0.005, -0.035));
+    const fl = makeLeaf(hw + 0.01, 1);
+    fix.add(fl);
+    parent.add(fix);
+    register(fl);
+    pivots.push({ obj: mov, base: mov.position.clone(), slide: dir * (hw - 0.06) });
+    const fm = dir > 0 ? (mid + o.t) / 2 : (o.f + mid) / 2;
+    fixedCollider = horiz ? addCollider(fm, c, hw, Math.max(t, 0.12), 0, []) : addCollider(c, fm, Math.max(t, 0.12), hw, 0, []);
+  } else if (style === 'bifold') {
     for (const atStart of [true, false]) {
       const p = new THREE.Group();
       p.position.copy(pos(atStart ? o.f + 0.01 : o.t - 0.01));
@@ -337,9 +365,13 @@ function makeDoor(o, horiz, c, t, head, M, parent, addCollider) {
       this.t += (this.target - this.t) * k;
       if (Math.abs(this.t - this.target) < 0.002) this.t = this.target;
       const e = this.t;
-      for (const pv of this.pivots) pv.obj.rotation.y = pv.open * e;
+      for (const pv of this.pivots) {
+        if (pv.slide !== undefined) pv.obj.position.copy(pv.base).addScaledVector(axis, pv.slide * e);
+        else pv.obj.rotation.y = pv.open * e;
+      }
     },
-    get blocking() { return this.t < 0.3; },
+    fixedCollider,
+    get blocking() { return this.t < (this.style === 'slider' ? 0.75 : 0.3); },
   };
   leafMeshes.forEach((m) => (m.userData.door = door));
   return door;
