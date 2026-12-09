@@ -16,6 +16,15 @@ Built with **Vite + Three.js**. It's a static site with no backend and no image 
 
 In model view, click any floor to teleport there. You can also click the minimap.
 
+## Furniture editor (hidden)
+Not shown on the main page. Open it with **Shift+E**, a **long press on the apartment title** (phones), or by adding `?edit` to the apartment link.
+- Click a piece to select it, drag to move it (3" grid, **G** toggles it). **R** rotates 15° (**Shift+R** 90°), arrow keys nudge 1" (**Shift** 1 ft), **Ctrl+D** duplicates, **Delete** removes, **Ctrl+Z / Ctrl+Shift+Z** undo/redo.
+- The right panel shows exact sizes (ft-in and cm) and lets you type X, Y, width, depth, rotation and colour, plus per-type options (bed size, seats, monitors, PC, LED…). A red outline means the piece hits a wall or another piece.
+- **</> JSON**: edit a piece, or the whole layout, as raw JSON. Fully programmable.
+- Tools: top view (**V**), low walls (**C**), tape measure (**Q**), walk-test (🚶).
+- **Configs**: *Enregistrer* saves the setup as a numbered config (#1, #2…) in this browser. *Copier le lien* makes a link that opens exactly that setup on any device (the code is in the URL, nothing is uploaded).
+- The **Meublé ▾** button lets anyone switch between Empty / Original plan / saved configs, pick a style (Scandinave, Moderne foncé, Chalet, Minimal blanc), or paste a config code.
+
 ## Mirrors
 Bathroom vanities have real reflective mirrors, and you show up in them as a blocky blond avatar that walks with you (`src/viewer/Avatar.js`). The avatar is only rendered inside reflections.
 

@@ -102,3 +102,16 @@ export function getMaterials() {
   };
   return cache;
 }
+
+// Furniture colour styles (the "Meublé" menu). Items with an explicit `color` keep it.
+export const THEMES = {
+  scandi: { label: 'Scandinave', fabric: '#b9b2a6', fabricDark: '#5b5f63', wood: '#8a6446', woodLight: '#c9a77e', linen: '#f3f1ec', cabinet: '#3d4247' },
+  moderne: { label: 'Moderne foncé', fabric: '#8d8f91', fabricDark: '#222426', wood: '#2d2a28', woodLight: '#6b5a4c', linen: '#e9e9ea', cabinet: '#1d1f21' },
+  chalet: { label: 'Chalet', fabric: '#a7876a', fabricDark: '#4b5a45', wood: '#6b4428', woodLight: '#a0703f', linen: '#efe6d6', cabinet: '#5a6b55' },
+  blanc: { label: 'Minimal blanc', fabric: '#e4e0d8', fabricDark: '#9a9690', wood: '#d8c7ad', woodLight: '#efe3cf', linen: '#fbfaf7', cabinet: '#e9e7e2' },
+};
+export function applyTheme(name) {
+  const t = THEMES[name] ?? THEMES.scandi;
+  const M = getMaterials();
+  for (const k of ['fabric', 'fabricDark', 'wood', 'woodLight', 'linen', 'cabinet']) M[k].color.set(t[k]);
+}

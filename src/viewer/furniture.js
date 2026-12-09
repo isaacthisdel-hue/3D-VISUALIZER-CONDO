@@ -432,6 +432,12 @@ const B = {
   },
 };
 
+/** Footprint of a spec in metres. */
+export function specDims(spec) {
+  const def = DEFAULTS[spec.type] ?? { w: 2, d: 2 };
+  return { W: (spec.w ?? def.w) * FT, D: (spec.d ?? def.d) * FT };
+}
+
 /** Build one item. Returns { object, footprint } (footprint = [w,d] meters, for collisions). */
 export function buildItem(spec) {
   const M = getMaterials();

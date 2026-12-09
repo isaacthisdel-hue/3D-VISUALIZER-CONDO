@@ -165,6 +165,7 @@ export function buildApartment(data) {
   };
   addItems(data.fixtures, groups.fixtures, 'fixtures');
   addItems(data.furniture, groups.furniture, 'furniture');
+  groups.furniture.children.forEach((o, i) => (o.userData.index = i));
 
   // ---------- room labels & night lights ----------
   const lampMeshes = [];
@@ -192,6 +193,13 @@ export function buildApartment(data) {
   buildTowerSameFloor(data, groups.tower, H, towerColliders, addCollider);
 
   return { root, groups, colliders, furnColliders, towerColliders, doors, lampMeshes, H };
+}
+
+/** OBB collider for one furniture spec (same rule as the initial build). */
+export function itemCollider(spec, W, D) {
+  if (NO_COLLIDE.has(spec.type) || spec.collide === false) return null;
+  const a = -THREE.MathUtils.degToRad(spec.rot ?? 0);
+  return { cx: spec.x * FT, cz: spec.y * FT, hx: (W * 0.92) / 2, hz: (D * 0.92) / 2, c: Math.cos(a), s: Math.sin(a) };
 }
 
 /** Rest of the building on our floor + corridor (so the entry door opens onto something). */

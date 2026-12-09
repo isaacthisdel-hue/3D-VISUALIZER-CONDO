@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildApartment } from './buildApartment.js';
+import { buildApartment, itemCollider } from './buildApartment.js';
 import { Environment } from '../env/Environment.js';
 import { Player } from './Player.js';
-import { FT } from './furniture.js';
+import { FT, buildItem, specDims } from './furniture.js';
+import { THEMES, applyTheme } from './materials.js';
+import { listConfigs, deleteConfig, decodeConfig } from './layouts.js';
 import { fmtH, cardinal } from '../env/solar.js';
 import { createAvatar, updateAvatar } from './Avatar.js';
 
@@ -30,6 +32,7 @@ export class Viewer {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
     r.shadowMap.enabled = true;
+    r.localClippingEnabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.5;
@@ -59,6 +62,9 @@ export class Viewer {
     });
 
     this.furnished = true;
+    this.original = JSON.parse(JSON.stringify(data.furniture ?? []));
+    this.furniture = JSON.parse(JSON.stringify(this.original));
+    this.layout = { source: 'original', theme: 'scandi', name: '' };
     this.mode = 'walk';
     this.hour = 14;
     this.seasonIdx = 0;
@@ -81,7 +87,9 @@ export class Viewer {
 
     this.buildHUD();
     this.raycaster = new THREE.Raycaster();
+    this.setFurniture(this.furniture);
     this.applyTime();
+    this.handleUrl();
 
     this._resize = () => this.resize();
     addEventListener('resize', this._resize);
@@ -98,7 +106,10 @@ export class Viewer {
   colliders() {
     const a = this.apt;
     const out = a.colliders.concat(a.furnColliders.fixtures, a.towerColliders);
-    if (this.furnished) out.push(...a.furnColliders.furniture);
+    if (this.furnished) {
+      if (!this._furnCol) this._furnCol = this.furniture.map((f) => this.colliderFor(f)).filter(Boolean);
+      out.push(...this._furnCol);
+    }
     for (const d of this.doors) {
       if (d.blocking) out.push(d.collider);
       else if (d.fixedCollider) out.push(d.fixedCollider);
@@ -120,7 +131,7 @@ export class Viewer {
           <div><div class="t">${d.name}</div><div class="s">${d.building ?? ''}</div></div>
         </div>
         <div class="panel controls">
-          <button data-act="furn" class="on" title="F">Meublé</button>
+          <button data-act="furn" class="on" title="F">Meublé ▾</button>
           <button data-act="doll" title="M">Vue maquette</button>
           <button data-act="sunpanel" title="T">☀ Time-lapse soleil</button>
           <label>Étage <input data-act="floor" type="range" min="${fmin}" max="${fmax}" step="1" value="${this.floor}"><span class="val" data-v="floor"></span></label>
@@ -136,6 +147,8 @@ export class Viewer {
         <label class="time"><input data-act="time" type="range" min="0" max="24" step="0.05" value="${this.hour}"><span class="val" data-v="time"></span></label>
         <div class="suninfo"></div>
       </div>
+      <div class="panel furnmenu"></div>
+      <div class="toast"></div>
       <div class="crosshair"></div>
       <div class="hint"></div>
       <div class="roomtag"></div>
@@ -175,7 +188,18 @@ export class Viewer {
     };
 
     $('.back').onclick = () => (location.hash = '');
-    this.ui.furn.onclick = () => this.toggleFurniture();
+    this.ui.furnMenu = hud.querySelector('.furnmenu');
+    this.ui.toast = hud.querySelector('.toast');
+    this.ui.furn.onclick = () => {
+      const open = this.ui.furnMenu.style.display !== 'block';
+      this.ui.furnMenu.style.display = open ? 'block' : 'none';
+      if (open) this.renderFurnMenu();
+    };
+    // secret: long-press the title to open the editor (works on phones too)
+    const tb = hud.querySelector('.titlebox .t');
+    let lp;
+    tb.addEventListener('pointerdown', () => { lp = setTimeout(() => this.openEditor(), 1100); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tb.addEventListener(ev, () => clearTimeout(lp));
     this.ui.doll.onclick = () => this.setMode(this.mode === 'doll' ? 'walk' : 'doll');
     this.ui.sunBtn.onclick = () => this.toggleTimelapse();
     $('[data-act=close]').onclick = () => this.toggleTimelapse(false);
@@ -222,6 +246,7 @@ export class Viewer {
     canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
     canvas.addEventListener('pointerup', (e) => {
       if (!down) return;
+      if (this.editor?.active) { down = null; return; }
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
       const quick = performance.now() - down.t < 350;
       down = null;
@@ -250,7 +275,9 @@ export class Viewer {
 
     // keys
     this._keys = (e) => {
-      if (e.target.tagName === 'INPUT') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.code === 'KeyE' && e.shiftKey) { this.openEditor(); return; }
+      if (this.editor?.active) return;
       if (e.code === 'KeyE' && this.mode === 'walk') this.interact(new THREE.Vector2(0, 0));
       if (e.code === 'KeyF') this.toggleFurniture();
       if (e.code === 'KeyM') this.setMode(this.mode === 'doll' ? 'walk' : 'doll');
@@ -322,10 +349,145 @@ export class Viewer {
   }
 
   toggleFurniture() {
-    this.furnished = !this.furnished;
-    this.apt.groups.furniture.visible = this.furnished;
+    if (this.layout.source === 'empty') this.chooseLayout(this._lastLayout ?? { source: 'original' });
+    else { this._lastLayout = { ...this.layout }; this.chooseLayout({ source: 'empty' }); }
+  }
+
+  // ---------------------------------------------------------------- furniture / layouts
+  /** Replace all furniture with `list` (array of specs, plan feet). */
+  setFurniture(list) {
+    this.furniture = list;
+    const g = this.apt.groups.furniture;
+    g.clear();
+    list.forEach((spec, i) => {
+      const { object } = buildItem(spec);
+      object.userData.index = i;
+      g.add(object);
+    });
+    this.invalidateColliders();
+    if (this.env) this.applyTime();
+  }
+  rebuildItem(i) {
+    const g = this.apt.groups.furniture;
+    const old = this.itemObject(i);
+    if (old) g.remove(old);
+    const { object } = buildItem(this.furniture[i]);
+    object.userData.index = i;
+    g.add(object);
+    this.invalidateColliders();
+    this.applyTime();
+  }
+  itemObject(i) { return this.apt.groups.furniture.children.find((o) => o.userData.index === i); }
+  invalidateColliders() { this._furnCol = null; }
+  colliderFor(spec) { const { W, D } = specDims(spec); return itemCollider(spec, W, D); }
+
+  setTheme(name) {
+    this.layout.theme = THEMES[name] ? name : 'scandi';
+    applyTheme(this.layout.theme);
+    this.renderFurnMenu();
+  }
+
+  /** source: 'empty' | 'original' | 'config' (num) | 'shared' (furniture given) */
+  chooseLayout(l) {
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    if (l.source === 'empty') {
+      this.furnished = false;
+      this.apt.groups.furniture.visible = false;
+      this.layout = { ...this.layout, source: 'empty' };
+    } else {
+      let list, theme = l.theme ?? this.layout.theme, name = l.name ?? '';
+      if (l.source === 'original') list = clone(this.original);
+      else if (l.source === 'config') {
+        const c = listConfigs(this.data.id).find((x) => x.num === l.num);
+        if (!c) return this.toast('Config introuvable');
+        list = clone(c.furniture); theme = c.theme ?? theme; name = c.name;
+      } else list = clone(l.furniture);
+      this.furnished = true;
+      this.apt.groups.furniture.visible = true;
+      this.layout = { source: l.source, num: l.num, theme, name };
+      this.setFurniture(list);
+      applyTheme(theme);
+    }
     this.ui.furn.classList.toggle('on', this.furnished);
-    this.ui.furn.textContent = this.furnished ? 'Meublé' : 'Vide';
+    this.ui.furn.textContent = this.furnished ? (this.layout.source === 'config' ? `Config #${this.layout.num} ▾` : 'Meublé ▾') : 'Vide ▾';
+    this.invalidateColliders();
+    this.renderFurnMenu();
+    if (this.editor?.active) this.editor.renderProps();
+  }
+
+  renderFurnMenu() {
+    const m = this.ui.furnMenu;
+    if (!m || m.style.display !== 'block') return;
+    const L = this.layout;
+    const cfgs = listConfigs(this.data.id);
+    const item = (key, label, on, extra = '') => `<div class="fm-item ${on ? 'on' : ''}" data-l="${key}"><span>${label}</span>${extra}</div>`;
+    m.innerHTML = `
+      <div class="fm-h">Mise en place</div>
+      ${item('empty', 'Vide', L.source === 'empty')}
+      ${item('original', "Plan d'origine (suggéré)", L.source === 'original')}
+      ${L.source === 'shared' ? item('shared', `Config partagée${L.name ? ' · ' + L.name : ''}`, true) : ''}
+      ${cfgs.map((c) => item('config:' + c.num, `<b>#${c.num}</b> ${c.name && c.name !== 'Config #' + c.num ? c.name : ''}`, L.source === 'config' && L.num === c.num, `<button class="fm-del" data-del="${c.num}" title="Supprimer">✕</button>`)).join('')}
+      <div class="fm-h">Style</div>
+      <div class="fm-themes">${Object.entries(THEMES).map(([k, t]) => `<button data-t="${k}" class="${L.theme === k ? 'on' : ''}"><i style="background:${t.wood}"></i><i style="background:${t.fabric}"></i>${t.label}</button>`).join('')}</div>
+      <div class="fm-h">Code de config</div>
+      <div class="fm-import"><input placeholder="Colle un code C1-… ou un lien"><button>OK</button></div>`;
+    m.querySelectorAll('[data-l]').forEach((el) => (el.onclick = (e) => {
+      if (e.target.dataset.del) return;
+      const k = el.dataset.l;
+      if (k.startsWith('config:')) this.chooseLayout({ source: 'config', num: +k.slice(7) });
+      else if (k !== 'shared') this.chooseLayout({ source: k });
+    }));
+    m.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
+      deleteConfig(this.data.id, +b.dataset.del);
+      if (this.layout.source === 'config' && this.layout.num === +b.dataset.del) this.layout.source = 'original';
+      this.renderFurnMenu();
+    }));
+    m.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => this.setTheme(b.dataset.t)));
+    const inp = m.querySelector('.fm-import input');
+    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') m.querySelector('.fm-import button').click(); });
+    m.querySelector('.fm-import button').onclick = async () => {
+      const raw = inp.value.trim();
+      const code = raw.includes('config=') ? raw.split('config=')[1].split('&')[0] : raw;
+      try {
+        const c = await decodeConfig(code);
+        this.chooseLayout({ source: 'shared', furniture: c.furniture, theme: c.theme, name: c.name });
+        this.toast('Config chargée');
+      } catch { this.toast('Code invalide'); }
+    };
+  }
+
+  toast(msg) {
+    const t = this.ui.toast;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  async openEditor() {
+    if (!this.editor) {
+      const { Editor } = await import('./Editor.js');
+      this.editor = new Editor(this);
+    }
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.started = true;
+    this.ui.overlay.style.display = 'none';
+    this.ui.furnMenu.style.display = 'none';
+    this.editor.toggle();
+  }
+
+  /** #/apt/<id>?config=<code>&edit */
+  async handleUrl() {
+    const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
+    const code = q.get('config');
+    if (code) {
+      try {
+        const c = await decodeConfig(code);
+        this.chooseLayout({ source: 'shared', furniture: c.furniture, theme: c.theme, name: c.name });
+        this.toast(`Config partagée chargée${c.name ? ' : ' + c.name : ''}`);
+      } catch { this.toast('Lien de config invalide'); }
+    }
+    if (q.has('edit')) this.openEditor();
   }
 
   applyTime() {
@@ -578,6 +740,7 @@ export class Viewer {
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    this.editor?.dispose();
     removeEventListener('resize', this._resize);
     removeEventListener('keydown', this._keys);
     document.removeEventListener('pointerlockchange', this._plc);
