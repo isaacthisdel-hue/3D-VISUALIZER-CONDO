@@ -1,0 +1,322 @@
+{
+  "id": "evolo-flex-601-2701",
+  "name": "Evolo FLEX — 601-2701",
+  "building": "Evolo FLEX (next to Evolo 2), Pointe-Nord, Île-des-Sœurs",
+  "city": "Montréal, QC",
+  "unitType": "601-2701",
+  "bedrooms": 3,
+  "bathrooms": 2,
+  "areaSqft": 1245,
+  "balconySqft": 75,
+  "totalSqft": 1320,
+  "notes": "Coordinates measured from the developer plan, calibrated on the labelled room sizes. Expect ±3 in. Plan says dimensions are approximate.",
+  "units": "ft",
+  "ceilingHeight": 9,
+  "eyeHeight": 5.4,
+  "site": {
+    "environment": "montreal-nuns-island",
+    "planUpBearing": 45,
+    "floor": 15,
+    "floorChoices": [10, 32],
+    "floorToFloorM": 3.05,
+    "lobbyExtraM": 2.0,
+    "groundAboveWaterM": 3.0
+  },
+  "tower": {
+    "floors": 32,
+    "footprint": [0, 0, 93, 117],
+    "sameFloorMasses": [[40, 0, 93, 117], [30.75, 0, 40, 7.9], [29.0, 7.9, 40, 32.9], [32.0, 32.9, 40, 39.7], [23.3, 45, 40, 117], [0, 50, 23.3, 117], [22.3, 46.25, 23.3, 50]],
+    "corridor": [23.3, 39.7, 40, 45]
+  },
+  "outline": [[0, 0], [18.2, 0], [18.2, 7.0], [30.75, 7.0], [30.75, 7.9], [29.0, 7.9], [29.0, 32.9], [32.0, 32.9], [32.0, 39.7], [23.3, 39.7], [23.3, 46.25], [22.3, 46.25], [22.3, 50.0], [0, 50.0]],
+  "balcony": {"rect": [18.2, 0, 30.75, 7.0]},
+  "walls": [
+    {
+      "id": "ext-north-living",
+      "a": [0, 0.4],
+      "b": [18.2, 0.4],
+      "t": 0.8,
+      "exterior": true,
+      "openings": [
+        {"type": "window", "from": 3.7, "to": 14.7, "sill": 0.3, "head": 8.5}
+      ]
+    },
+    {
+      "id": "ext-west",
+      "a": [0.65, 0],
+      "b": [0.65, 50],
+      "t": 1.3,
+      "exterior": true,
+      "openings": [
+        {"type": "window", "from": 3.0, "to": 8.9, "sill": 0.3, "head": 8.5},
+        {"type": "window", "from": 12.7, "to": 18.6, "sill": 0.3, "head": 8.5},
+        {"type": "window", "from": 24.4, "to": 26.9, "sill": 0.3, "head": 8.5},
+        {"type": "window", "from": 33.2, "to": 38.7, "sill": 0.3, "head": 8.5},
+        {"type": "window", "from": 41.8, "to": 47.6, "sill": 0.3, "head": 8.5}
+      ]
+    },
+    {"id": "ext-south", "a": [0, 49.65], "b": [22.3, 49.65], "t": 0.7, "exterior": true},
+    {"id": "sdb-east-low", "a": [21.85, 46.25], "b": [21.85, 50], "t": 0.9},
+    {"id": "sdb-step", "a": [21.4, 46.25], "b": [23.3, 46.25], "t": 0.7},
+    {"id": "sdb-east-up", "a": [22.8, 39.45], "b": [22.8, 46.6], "t": 1.0},
+    {
+      "id": "corridor-line",
+      "a": [1.3, 39.45],
+      "b": [32, 39.45],
+      "t": 0.5,
+      "openings": [
+        {"type": "door", "label": "Chambre #2", "from": 11.6, "to": 14.3, "hinge": "end", "swing": 1},
+        {"type": "door", "label": "Salle de bain", "from": 17.2, "to": 19.8, "hinge": "end", "swing": -1},
+        {"type": "door", "label": "Entrée", "from": 24.5, "to": 27.2, "hinge": "end", "swing": -1, "style": "entry"}
+      ]
+    },
+    {"id": "bump-east", "a": [31.5, 32.9], "b": [31.5, 39.7], "t": 1.0, "exterior": true},
+    {"id": "bump-north", "a": [23.1, 33.2], "b": [32, 33.2], "t": 0.45},
+    {"id": "master-east", "a": [28.6, 7.0], "b": [28.6, 33.2], "t": 0.8},
+    {
+      "id": "master-window",
+      "a": [17.5, 7.45],
+      "b": [30.75, 7.45],
+      "t": 0.9,
+      "exterior": true,
+      "openings": [
+        {"type": "window", "from": 22.0, "to": 26.6, "sill": 0.3, "head": 8.0}
+      ]
+    },
+    {"id": "balcony-side", "a": [30.55, 0], "b": [30.55, 7.0], "t": 0.4, "exterior": true},
+    {
+      "id": "balcony-door-wall",
+      "a": [17.9, 2.4],
+      "b": [17.9, 7.0],
+      "t": 0.6,
+      "exterior": true,
+      "openings": [
+        {
+          "type": "door",
+          "label": "Balcon",
+          "from": 2.6,
+          "to": 6.0,
+          "hinge": "start",
+          "swing": -1,
+          "style": "glass",
+          "head": 8.0
+        }
+      ]
+    },
+    {
+      "id": "living-master",
+      "a": [17.55, 7.45],
+      "b": [17.55, 21.0],
+      "t": 0.55,
+      "openings": [
+        {"type": "door", "label": "Chambre des maîtres", "from": 18.0, "to": 20.7, "hinge": "end", "swing": 1}
+      ]
+    },
+    {
+      "id": "master-south",
+      "a": [17.3, 21.0],
+      "b": [28.6, 21.0],
+      "t": 0.4,
+      "openings": [
+        {"type": "door", "label": "Walk-in", "from": 19.8, "to": 22.2, "hinge": "end", "swing": 1},
+        {"type": "door", "label": "S.D.B. des maîtres", "from": 23.5, "to": 25.8, "hinge": "end", "swing": 1}
+      ]
+    },
+    {"id": "walkin-west", "a": [18.05, 21.0], "b": [18.05, 33.7], "t": 0.5},
+    {"id": "walkin-east", "a": [23.1, 21.0], "b": [23.1, 33.4], "t": 0.4},
+    {"id": "walkin-south", "a": [18.3, 31.0], "b": [23.1, 31.0], "t": 0.4},
+    {
+      "id": "hall-closet",
+      "a": [17.8, 33.55],
+      "b": [23.1, 33.55],
+      "t": 0.3,
+      "openings": [
+        {"type": "door", "label": "Garde-robe", "from": 19.3, "to": 22.3, "swing": 1, "style": "bifold"}
+      ]
+    },
+    {
+      "id": "laundry-west",
+      "a": [27.65, 33.2],
+      "b": [27.65, 39.45],
+      "t": 0.5,
+      "openings": [
+        {"type": "door", "label": "Laveuse / sécheuse", "from": 34.3, "to": 37.8, "swing": -1, "style": "bifold"}
+      ]
+    },
+    {"id": "kitchen-ch3", "a": [1.3, 29.55], "b": [13.9, 29.55], "t": 0.5},
+    {"id": "ch3-closet-east", "a": [13.75, 29.3], "b": [13.75, 35.0], "t": 0.35},
+    {"id": "ch3-closet-south", "a": [11.3, 34.85], "b": [13.9, 34.85], "t": 0.3},
+    {
+      "id": "ch3-closet-front",
+      "a": [11.55, 29.3],
+      "b": [11.55, 34.85],
+      "t": 0.2,
+      "openings": [
+        {"type": "door", "label": "Garde-robe", "from": 30.6, "to": 34.0, "swing": -1, "style": "bifold"}
+      ]
+    },
+    {
+      "id": "ch3-east",
+      "a": [11.3, 34.85],
+      "b": [11.3, 39.45],
+      "t": 0.4,
+      "openings": [
+        {"type": "door", "label": "Chambre #3", "from": 36.2, "to": 38.8, "hinge": "end", "swing": -1}
+      ]
+    },
+    {"id": "sdb-west", "a": [14.9, 39.45], "b": [14.9, 49.3], "t": 1.0},
+    {"id": "ch2-closet-north", "a": [12.7, 42.35], "b": [14.4, 42.35], "t": 0.3},
+    {
+      "id": "ch2-closet-front",
+      "a": [12.8, 42.35],
+      "b": [12.8, 49.3],
+      "t": 0.2,
+      "openings": [
+        {"type": "door", "label": "Garde-robe", "from": 43.0, "to": 46.6, "swing": -1, "style": "bifold"}
+      ]
+    }
+  ],
+  "columns": [[0, 0, 2.9, 2.5], [14.7, 0, 18.2, 2.4], [0, 20.9, 2.8, 24.2], [0, 29.4, 2.6, 31.6], [28.5, 6.2, 30.75, 7.9], [17.8, 21.0, 19.4, 24.4]],
+  "railings": [
+    {"a": [18.2, 0.35], "b": [30.35, 0.35]}
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "name": "Séjour / S.A.M.",
+      "dims": "16'-0\" × 19'-8\"",
+      "label": [9, 11],
+      "light": [9, 10],
+      "rects": [[1.3, 0.8, 17.3, 20.9]]
+    },
+    {
+      "id": "kitchen",
+      "name": "Cuisine",
+      "dims": "12'-4\" × 8'-3\"",
+      "label": [8, 25.3],
+      "light": [8, 24.5],
+      "rects": [[1.3, 20.9, 17.8, 29.3]]
+    },
+    {
+      "id": "master",
+      "name": "Chambre des maîtres",
+      "dims": "10'-6\" × 13'-0\"",
+      "label": [23, 18.5],
+      "light": [23, 14],
+      "rects": [[17.8, 7.9, 28.2, 20.8]]
+    },
+    {
+      "id": "walkin",
+      "name": "Walk-in",
+      "dims": "4'-9\" × 9'-2\"",
+      "label": [20.7, 26.5],
+      "rects": [[18.3, 21.2, 22.9, 31.0]]
+    },
+    {
+      "id": "master-bath",
+      "name": "S.D.B. des maîtres",
+      "dims": "5'-0\" × 12'-0\"",
+      "label": [25.2, 26],
+      "light": [25.7, 27],
+      "rects": [[23.3, 21.2, 28.2, 33.0]]
+    },
+    {
+      "id": "ch3",
+      "name": "Chambre #3",
+      "dims": "9'-6\" × 9'-0\"",
+      "label": [6.5, 34.5],
+      "light": [6.5, 34.3],
+      "rects": [[1.3, 29.8, 11.1, 39.2]]
+    },
+    {
+      "id": "ch2",
+      "name": "Chambre #2",
+      "dims": "10'-9\" × 9'-2\"",
+      "label": [7.5, 47],
+      "light": [7.5, 44.5],
+      "rects": [[1.3, 39.7, 12.6, 49.3], [12.6, 39.7, 14.4, 42.2]]
+    },
+    {
+      "id": "bath",
+      "name": "S.D.B.",
+      "dims": "6'-10\" × 9'-2\"",
+      "label": [18.8, 42],
+      "light": [18.8, 43],
+      "rects": [[15.4, 39.7, 22.3, 49.3]]
+    },
+    {
+      "id": "hall",
+      "name": "Entrée / corridor",
+      "dims": "",
+      "label": [22.5, 36.5],
+      "light": [22.5, 36.5],
+      "rects": [[13.9, 29.3, 18.05, 39.2], [18.05, 33.7, 27.4, 39.2]]
+    },
+    {"id": "laundry", "name": "L/S", "dims": "", "label": [29.4, 38.2], "rects": [[27.9, 33.4, 31.0, 39.2]]},
+    {
+      "id": "balcony",
+      "name": "Balcon",
+      "dims": "12'-6\" × 6'-6\"",
+      "label": [24.5, 5.8],
+      "rects": [[18.2, 0.75, 30.35, 7.0]]
+    }
+  ],
+  "floorZones": [
+    {"material": "tile", "rect": [23.3, 21.2, 28.2, 33.0]},
+    {"material": "tile", "rect": [15.4, 39.7, 22.3, 49.3]},
+    {"material": "tile", "rect": [27.9, 33.4, 31.0, 39.2]}
+  ],
+  "ceilingZones": [
+    {"height": 8, "rect": [17.8, 7.9, 28.2, 20.8]}
+  ],
+  "spawn": {"x": 15.6, "y": 27.0, "lookAt": [5, 6]},
+  "fixtures": [
+    {"type": "island", "x": 8.9, "y": 22.55, "w": 8.2, "d": 3.1, "rot": 0, "sinkOffset": 1.1},
+    {"type": "counter", "x": 7.2, "y": 28.15, "w": 7.8, "d": 2.3, "rot": 180, "rangeOffset": 0.1, "uppers": true},
+    {"type": "fridge", "x": 12.5, "y": 27.95, "w": 2.8, "d": 2.7, "rot": 180},
+    {"type": "pantry", "x": 2.35, "y": 27.95, "w": 2.1, "d": 2.7, "rot": 180},
+    {"type": "vanity", "x": 27.45, "y": 24.1, "w": 5.6, "d": 1.7, "rot": 90, "sinks": 2},
+    {"type": "toilet", "x": 27.3, "y": 28.9, "rot": 90},
+    {"type": "shower", "x": 25.75, "y": 32.05, "w": 4.9, "d": 2.1, "rot": 0},
+    {"type": "toilet", "x": 16.3, "y": 45.0, "rot": 270},
+    {"type": "vanity", "x": 21.5, "y": 43.0, "w": 2.2, "d": 1.6, "rot": 90, "sinks": 1},
+    {"type": "tub", "x": 18.05, "y": 47.75, "w": 5.3, "d": 2.9, "rot": 0},
+    {"type": "linen", "x": 21.5, "y": 45.2, "w": 1.6, "d": 1.6, "rot": 90},
+    {"type": "washerDryer", "x": 29.6, "y": 35.6, "w": 2.4, "d": 2.4, "rot": 90},
+    {"type": "closetRod", "x": 18.95, "y": 26.0, "w": 8.0, "d": 1.8, "rot": 270},
+    {"type": "closetRod", "x": 20.8, "y": 30.0, "w": 3.6, "d": 1.6, "rot": 180},
+    {"type": "closetRod", "x": 20.7, "y": 32.3, "w": 4.6, "d": 1.8, "rot": 0},
+    {"type": "closetRod", "x": 12.7, "y": 32.1, "w": 5.0, "d": 1.8, "rot": 90},
+    {"type": "closetRod", "x": 13.6, "y": 45.8, "w": 6.4, "d": 1.4, "rot": 90}
+  ],
+  "furniture": [
+    {"type": "rug", "x": 7.9, "y": 7.2, "w": 9.0, "d": 8.0, "color": "#c9bfb0"},
+    {"type": "sofa", "x": 7.7, "y": 3.1, "w": 8.4, "d": 3.1, "rot": 0},
+    {"type": "coffeeTable", "x": 8.0, "y": 8.0, "w": 2.5, "d": 2.5},
+    {"type": "coffeeTable", "x": 9.3, "y": 8.7, "w": 1.8, "d": 1.8, "h": 1.0},
+    {"type": "armchair", "x": 11.7, "y": 11.0, "w": 2.8, "d": 2.8, "rot": 150},
+    {"type": "sideTable", "x": 4.1, "y": 11.0, "w": 1.4, "d": 1.4},
+    {"type": "mediaConsole", "x": 16.6, "y": 9.5, "w": 5.5, "d": 1.3, "rot": 90},
+    {"type": "plant", "x": 13.8, "y": 3.2},
+    {"type": "floorLamp", "x": 3.0, "y": 5.2},
+    {"type": "diningTable", "x": 7.4, "y": 17.1, "w": 5.8, "d": 3.0, "seats": 8},
+    {"type": "barStool", "x": 7.6, "y": 20.4},
+    {"type": "barStool", "x": 9.7, "y": 20.4},
+    {"type": "barStool", "x": 11.8, "y": 20.4},
+    {"type": "bed", "size": "queen", "x": 24.75, "y": 14.55, "w": 5.0, "d": 6.8, "rot": 90},
+    {"type": "nightstand", "x": 27.25, "y": 10.9, "w": 1.6, "d": 1.5, "rot": 90},
+    {"type": "nightstand", "x": 27.25, "y": 18.2, "w": 1.6, "d": 1.5, "rot": 90},
+    {"type": "dresser", "x": 18.6, "y": 14.5, "w": 5.0, "d": 1.5, "rot": 270},
+    {"type": "rug", "x": 23.6, "y": 14.6, "w": 7.5, "d": 8.0, "color": "#d8d2c8"},
+    {"type": "sofa", "x": 6.0, "y": 31.4, "w": 5.0, "d": 2.9, "rot": 0, "color": "#5d6b73"},
+    {"type": "desk", "x": 5.6, "y": 38.3, "w": 3.8, "d": 1.7, "rot": 180},
+    {"type": "officeChair", "x": 5.6, "y": 36.8, "rot": 0},
+    {"type": "rug", "x": 6.3, "y": 34.3, "w": 6.0, "d": 5.0, "color": "#b9b4ab"},
+    {"type": "bed", "size": "double", "x": 7.55, "y": 43.2, "w": 4.6, "d": 6.4, "rot": 0},
+    {"type": "nightstand", "x": 3.9, "y": 40.7, "w": 1.5, "d": 1.4, "rot": 0},
+    {"type": "dresser", "x": 8.6, "y": 48.55, "w": 6.4, "d": 1.4, "rot": 180, "low": true},
+    {"type": "loungeChair", "x": 21.9, "y": 3.8, "rot": 200},
+    {"type": "loungeChair", "x": 27.3, "y": 3.8, "rot": 160},
+    {"type": "outdoorTable", "x": 24.6, "y": 4.1, "w": 1.9, "d": 1.9}
+  ]
+}
